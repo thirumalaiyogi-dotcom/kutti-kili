@@ -5,6 +5,7 @@ import type { Lang } from "./i18n";
 import type { LoopState } from "./loop";
 import type { ShopState } from "./shop";
 import { toDateKey, addDays } from "./dates";
+import type { Exam, FocusTimer } from "./calm";
 
 export type Role = "student" | "working" | "business" | "home";
 
@@ -28,6 +29,14 @@ export type LocalState = LoopState & ShopState & {
   dayOffset: number;
   /** testing aid: show a festival's look now */
   festivalPreview: string | null;
+  /** Phase 4: calm tools */
+  exams: Exam[];
+  /** date -> times a calm tool was finished */
+  calmLog: Record<string, number>;
+  /** date -> focus blocks finished */
+  focusDone: Record<string, number>;
+  timer: FocusTimer | null;
+  voiceOn: boolean;
 };
 
 export const DEFAULT_STATE: LocalState = {
@@ -59,7 +68,17 @@ export const DEFAULT_STATE: LocalState = {
   owned: [],
   wearing: {},
   festivalPreview: null,
+  exams: [],
+  calmLog: {},
+  focusDone: {},
+  timer: null,
+  voiceOn: true,
 };
+
+/** Count one finished calm tool for today. */
+export function logCalm(today: string) {
+  updateState((s) => ({ ...s, calmLog: { ...s.calmLog, [today]: (s.calmLog[today] ?? 0) + 1 } }));
+}
 
 export function todayKey(s: Pick<LocalState, "dayOffset">): string {
   return addDays(toDateKey(new Date()), s.dayOffset);

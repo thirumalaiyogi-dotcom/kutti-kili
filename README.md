@@ -180,7 +180,36 @@ Testing helper: "பண்டிகை அலங்காரம் பார்"
 - [ ] Festivals page lists dates and "N நாளில்"; the current festival is highlighted.
 - [ ] The kural changes each day. On Android, the WhatsApp button opens the share sheet with the image.
 
+## Phase 4: calm tools ✅
+
+A new **அமைதி** tab (Calm corner) with:
+
+- **Breathing** with Kili: 3 patterns (4-2-6, 4-7-8, 4-4-4), 1/3/5 minutes. The circle grows and shrinks
+  with the breath. Kili speaks the steps in Tamil using the phone's own voice (Android has a Tamil voice;
+  if a phone has none, the words on screen guide you). The voice can be switched off.
+- **5-4-3-2-1 grounding**, one step at a time, with Tamil examples.
+- **Sleep sounds** made live with Web Audio (rain, sea waves, temple bell, night field): no downloads,
+  works offline. Fade-out timer of 15/30/60 minutes and a volume slider.
+- **Exam mode**: 25+5 or 50+10 study/break timer that survives the phone sleeping, a count of study
+  blocks done today, and exam countdowns (exams in 3 days or less turn yellow; past exams drop off).
+- **This week**: last 7 days of moods and goals, averages, the feeling that came up most, the best day,
+  and whether mood was better after nights with a thanks. Earlier weeks too.
+- **Help page**: Tele-MANAS 14416 (or 1-800-891-4416), 104 and 112 with one-tap call buttons.
+- In the morning check-in, a hard mood offers "breathe for 1 minute" and the helplines; words that
+  suggest self-harm (Tamil or English) show a call card for 14416. Nothing is blocked or sent anywhere.
+
+Logic lives in `src/lib/calm.ts` (tested in `tests/calm.test.ts`), sounds and voice in `src/lib/sounds.ts`.
+
+### Check it on your phone
+
+- [ ] Calm tab → Breathe → Start: the circle grows on "உள்ளே இழுங்கள்" and shrinks on "வெளியே விடுங்கள்".
+- [ ] With volume up, Kili speaks in Tamil (Android). A soft bell rings at the end.
+- [ ] Sleep sounds play with the screen locked, and fade out at the timer.
+- [ ] Exam mode: start, lock the phone for a minute, come back: the time is still right.
+- [ ] Add an exam for 2 days from now: it shows "இன்னும் 2 நாள்" in yellow.
+- [ ] The call buttons on the help page open the phone dialler.
+
 ## Roadmap
 
-4 calm tools · 5 friends and family ·
+5 friends and family ·
 6 sharing · 7 notifications and ₹99 unlock · 8 world-class polish.

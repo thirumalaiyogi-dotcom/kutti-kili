@@ -4,7 +4,9 @@ import { useMemo, useState } from "react";
 import { Sheet } from "@/components/Sheet";
 import { MoodFace } from "@/components/MoodFace";
 import { PrimaryButton } from "@/components/ui";
+import Link from "next/link";
 import { parseTask } from "@/lib/parse";
+import { needsHelpCard } from "@/lib/calm";
 import { addDays } from "@/lib/dates";
 import type { CheckIn } from "@/lib/loop";
 import type { useT } from "@/lib/useT";
@@ -67,8 +69,23 @@ export function CheckInSheet({
           className="min-h-13 w-full rounded-card border-2 border-line bg-surface px-4 py-3 text-base text-ink placeholder:text-ink-2/60 focus:border-leaf focus:outline-none"
         />
       </label>
-      {mood > 0 && mood <= 2 ? (
-        <p className="mt-4 rounded-card bg-turmeric-soft px-4 py-3 text-sm text-ink">{t.lowMoodLine}</p>
+      {needsHelpCard(note) ? (
+        <div role="note" className="mt-4 rounded-card border-2 border-kumkum/40 bg-surface px-4 py-3">
+          <p className="font-bold text-ink">{t.helpCardTitle}</p>
+          <p className="mt-1 text-sm text-ink">{t.helpCardBody}</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <a href="tel:14416" className="flex min-h-11 items-center rounded-full bg-leaf px-4 font-semibold text-leaf-ink">{t.call} 14416</a>
+            <Link href="/help" className="flex min-h-11 items-center rounded-full border-2 border-line px-4 font-medium text-ink">{t.lowMoodHelp}</Link>
+          </div>
+        </div>
+      ) : mood > 0 && mood <= 2 ? (
+        <div className="mt-4 rounded-card bg-turmeric-soft px-4 py-3 text-sm text-ink">
+          <p>{t.lowMoodLine}</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <Link href="/calm/breathe" className="flex min-h-11 items-center rounded-full bg-surface px-4 font-medium text-ink">🌬️ {t.lowMoodBreathe}</Link>
+            <Link href="/help" className="flex min-h-11 items-center rounded-full bg-surface px-4 font-medium text-ink">💬 {t.lowMoodHelp}</Link>
+          </div>
+        </div>
       ) : null}
       <PrimaryButton className="mt-5" disabled={!mood} onClick={() => onSave({ mood, feelings, note: note.trim() })}>
         {t.save}
