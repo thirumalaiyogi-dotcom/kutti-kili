@@ -188,3 +188,10 @@ dialog.sheet[open] { animation: sheet-up 0.28s cubic-bezier(0.2, 0.9, 0.3, 1) bo
 .grain-pop { animation: grain-pop 0.45s ease-out; }
 .fly-away { animation: fly-away 1.2s ease-in forwards; }
 .tick-pop { animation: tick-pop 0.3s ease-out; }
+
+/* Phase 4: the breathing circle grows and shrinks with the breath */
+.breath-ring {
+  transition-property: transform;
+  transition-timing-function: ease-in-out;
+  will-change: transform;
+}
