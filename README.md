@@ -93,7 +93,54 @@ psql -d kili_test -f supabase/tests/auth_shim.sql \
 - [ ] TalkBack reads each step's title when the step changes.
 - [ ] Dark mode on the phone gives the dark theme with no unreadable text.
 
+## Phase 2: the daily loop ✅
+
+**Today (இன்று)**: Kili in the kolam courtyard with a speech bubble, the grain
+bowl, Kili's stage (குஞ்சு → இளம் கிளி → வளர்ந்த கிளி → ஞானக் கிளி) and
+today's goals as big one-tap rows. Ticking a goal makes Kili hop, fills the
+bowl and gets a kind line. Unticking gives the grain back.
+
+**+ சேர்**: type naturally and it understands the day and time:
+`நாளை 5 மணிக்கு டியூஷன்` → tomorrow 5:00 PM, `தினமும் காலை 6 மணிக்கு யோகா`
+→ every day 6:00 AM, `call amma tomorrow 7pm`, weekdays (`வெள்ளி கோயில்`).
+Future tasks show under "வரவிருப்பவை".
+
+**காலை வணக்கம்**: 5 mood faces, Tamil feeling chips and a one-line note.
+A low mood shows a gentle line with Tele-MANAS 14416.
+**இரவு நன்றி**: "இன்று எதற்காக நன்றி?". Each gives one grain, once a day.
+
+**Journeys**: when the bowl reaches 10, Kili flies to a Tamil Nadu place
+(Marina, Madurai, Thanjavur, Kodaikanal, Rameswaram, Kanyakumari, Pichavaram,
+village fields, Mamallapuram, Nilgiris). The next morning Kili is back with
+an illustrated 3-line story, one reflection question and a postcard for the
+"என் தமிழ்நாடு பயணம்" album (`/album`). All stories and art are original.
+
+**Never punish**: no streaks, no sad Kili. Stage grows on days you showed up.
+After 2+ days away Kili says "பரவாயில்லை, இன்று ஒன்றே ஒன்று போதும்".
+
+The loop runs on the phone (localStorage) for now; syncing to the Supabase
+tables from Phase 1 comes once a Supabase project exists.
+
+Logic lives in pure functions (`src/lib/loop.ts`, `src/lib/parse.ts`) with
+tests: `npm test` (16 tests).
+
+For testing, "சோதனைக்கு" at the bottom of Today has "pretend it's tomorrow"
+so you can see Kili come back without waiting a day.
+
+### Manual test checklist (Phase 2)
+
+- [ ] Tap a goal: Kili hops, the bowl count goes up, a kind line appears. Tap again: it goes back.
+- [ ] Before 5 PM the morning card shows; after 5 PM the night card shows.
+- [ ] Check-in with mood 1 or 2 shows the Tele-MANAS line.
+- [ ] Check-in and night thanks each add one grain only the first time (editing doesn't add more).
+- [ ] "+ சேர்" with `நாளை 5 மணிக்கு டியூஷன்` shows "நாளை · 5:00 PM" before you add it.
+- [ ] A task for tomorrow shows under "வரவிருப்பவை", not in today's list.
+- [ ] Reach 10 grains: Kili flies off, the bowl empties, the courtyard shows Kili is away.
+- [ ] "Pretend it's tomorrow": Kili is back with the story card; collecting adds the postcard to the album.
+- [ ] The album shows collected postcards in colour and the rest greyed out.
+- [ ] Skip a few days (press "pretend it's tomorrow" 3 times): Kili greets you kindly, nothing is lost.
+
 ## Roadmap
 
-Phase 2 core loop · 3 culture and rewards · 4 calm tools · 5 friends and family ·
+3 culture and rewards · 4 calm tools · 5 friends and family ·
 6 sharing · 7 notifications and ₹99 unlock · 8 world-class polish.

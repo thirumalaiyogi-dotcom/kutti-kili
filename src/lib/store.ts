@@ -2,10 +2,15 @@
 
 import { useSyncExternalStore } from "react";
 import type { Lang } from "./i18n";
+import type { LoopState } from "./loop";
+import { toDateKey, addDays } from "./dates";
 
 export type Role = "student" | "working" | "business" | "home";
 
-export type LocalState = {
+/** A goal the user added with "+ சேர்". date null = every day. */
+export type CustomTask = { id: string; title: string; emoji: string; date: string | null; time: string | null };
+
+export type LocalState = LoopState & {
   version: 1;
   lang: Lang;
   name: string;
@@ -17,8 +22,9 @@ export type LocalState = {
   evening: string;
   remindersOn: boolean;
   onboardedAt: string | null;
-  grains: number;
-  bowlSize: number;
+  tasks: CustomTask[];
+  /** testing aid: pretend today is N days later */
+  dayOffset: number;
 };
 
 export const DEFAULT_STATE: LocalState = {
@@ -35,7 +41,27 @@ export const DEFAULT_STATE: LocalState = {
   onboardedAt: null,
   grains: 0,
   bowlSize: 10,
+  done: {},
+  checkins: {},
+  thanks: {},
+  journey: null,
+  postcards: [],
+  journeysDone: 0,
+  journeyNotes: {},
+  daysShownUp: 0,
+  lastShownUp: null,
+  tasks: [],
+  dayOffset: 0,
 };
+
+export function todayKey(s: Pick<LocalState, "dayOffset">): string {
+  return addDays(toDateKey(new Date()), s.dayOffset);
+}
+
+/** Replace the whole state through a function (for the loop helpers). */
+export function updateState(fn: (s: LocalState) => LocalState) {
+  setState(fn(read()));
+}
 
 const KEY = "kutti-kili:v1";
 const listeners = new Set<() => void>();
