@@ -140,7 +140,47 @@ so you can see Kili come back without waiting a day.
 - [ ] The album shows collected postcards in colour and the rest greyed out.
 - [ ] Skip a few days (press "pretend it's tomorrow" 3 times): Kili greets you kindly, nothing is lost.
 
+## Phase 3: culture and rewards ✅
+
+**Bottom bar**: இன்று · கடை · ஆல்பம் · பண்டிகை.
+
+**Shop (`/shop`)**: every grain earned is also saved in a wallet ("சேமித்த
+தானியம்"), separate from the bowl. Spend it on Kili outfits (jasmine garland,
+veshti angavastram, silk pavadai, cooling glasses, kumkum pottu) and
+courtyard items (kolam, brass lamp, tulsi pot, wooden swing, filter coffee
+tumbler). One new item arrives every Friday (`weeklyItem`). One item per slot;
+tap again to take it off. No real money anywhere in the shop. Existing users
+get a wallet equal to the grains they had already earned.
+
+**Festivals (`/festivals`)**: Christmas 2026, then the 2027 Tamil Nadu
+government holiday dates for Pongal, Ramzan, Tamil New Year, Bakrid,
+Vinayagar Chathurthi, Ayudha Pooja and Deepavali, plus Aadi Perukku
+(Aug 3) and Karthigai Deepam (Dec 11, 2027). For 3 days either side, Kili
+and the courtyard dress up (star, sugarcane and pongal pot, lamps, crescent
+lantern, mango-leaf thoranam…) and a festival goal joins Today's list.
+
+**Thirukkural of the day**: 31 kurals picked for everyday life, with our
+own simple Tamil and English meanings. "WhatsApp status-இல் பகிர்" draws a
+1080×1920 card with Kili (in today's outfit) and shares it through the
+phone's share sheet, or saves the image where sharing files isn't supported.
+
+Testing helper: "பண்டிகை அலங்காரம் பார்" under சோதனைக்கு cycles festival looks.
+
+`npm test`: 25 tests (adds wallet, shop, festival week and kural tests).
+
+### Manual test checklist (Phase 3)
+
+- [ ] Tick a goal: the shop wallet goes up by one. Untick: it goes back.
+- [ ] Buy an item you can afford: the wallet drops by its price and Kili wears it.
+- [ ] Items you can't afford say how many more grains you need.
+- [ ] Wearing a second body item swaps it; tapping "அணிந்திருக்கிறது" takes it off.
+- [ ] Courtyard items show on Today and in the shop preview.
+- [ ] The "இந்த வெள்ளி புதுசு" item changes after Friday (use "pretend it's tomorrow").
+- [ ] Festival preview: Kili and the courtyard change, and the festival goal appears at the top with a red label.
+- [ ] Festivals page lists dates and "N நாளில்"; the current festival is highlighted.
+- [ ] The kural changes each day. On Android, the WhatsApp button opens the share sheet with the image.
+
 ## Roadmap
 
-3 culture and rewards · 4 calm tools · 5 friends and family ·
+4 calm tools · 5 friends and family ·
 6 sharing · 7 notifications and ₹99 unlock · 8 world-class polish.

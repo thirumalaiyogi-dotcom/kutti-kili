@@ -5,7 +5,7 @@ import {
 } from "../src/lib/loop.ts";
 
 const base = (): LoopState => ({
-  grains: 0, bowlSize: 3, done: {}, checkins: {}, thanks: {}, journey: null,
+  grains: 0, wallet: 0, bowlSize: 3, done: {}, checkins: {}, thanks: {}, journey: null,
   postcards: [], journeysDone: 0, journeyNotes: {}, daysShownUp: 0, lastShownUp: null,
 });
 const D1 = "2026-12-10", D2 = "2026-12-11";
@@ -85,4 +85,19 @@ test("missed days are only counted, never punished", () => {
   const after = toggleGoal(s, "b", "2026-12-15").state;
   assert.equal(after.grains, 2);
   assert.equal(after.daysShownUp, 2);
+});
+
+test("every grain also goes to the wallet, and unticking takes it back", () => {
+  let s = toggleGoal(base(), "a", D1).state;
+  s = saveCheckIn(s, D1, { mood: 3, feelings: [], note: "" });
+  assert.equal(s.wallet, 2);
+  s = toggleGoal(s, "a", D1).state;
+  assert.equal(s.wallet, 1);
+});
+
+test("the wallet keeps growing while the bowl empties for a journey", () => {
+  let s = base();
+  for (const g of ["a", "b", "c", "d"]) s = toggleGoal(s, g, D1).state;
+  assert.equal(s.grains, 1);
+  assert.equal(s.wallet, 4);
 });

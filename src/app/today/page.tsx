@@ -17,6 +17,12 @@ import { GrainBowl } from "@/components/GrainBowl";
 import { PlaceScene } from "@/components/Postcard";
 import { PrimaryButton } from "@/components/ui";
 import { AddSheet, CheckInSheet, ThanksSheet } from "./sheets";
+import { activeFestival, festivalGoalId, FESTIVALS } from "@/lib/festivals";
+import { kuralFor } from "@/lib/kural";
+import { KuralCard } from "@/components/KuralCard";
+import { BottomNav } from "@/components/BottomNav";
+import { CourtyardItems, FestivalDecor } from "@/components/Courtyard";
+import type { Wear } from "@/components/Kili";
 
 type Row = { id: string; emoji: string; title: string; time: string | null; custom: boolean };
 
@@ -78,12 +84,19 @@ export default function Today() {
     const custom = state.tasks
       .filter((x) => x.date === null || x.date === today)
       .map((x) => ({ id: `task:${x.id}`, emoji: x.emoji, title: x.title, time: x.time, custom: true }));
-    return [...tpl, ...custom].sort((a, b) => (a.time ?? "99") .localeCompare(b.time ?? "99"));
+    const f = state.festivalPreview ? FESTIVALS.find((x) => x.key === state.festivalPreview) : activeFestival(today);
+    const fest = f
+      ? [{ id: festivalGoalId(f), emoji: f.goal.emoji, title: lang === "ta" ? f.goal.ta : f.goal.en, time: null, custom: false }]
+      : [];
+    return [...fest, ...[...tpl, ...custom].sort((a, b) => (a.time ?? "99").localeCompare(b.time ?? "99"))];
   }, [state, lang, today]);
 
   if (!state?.onboardedAt) return <main className="min-h-dvh" />;
 
   const kiliName = state.kiliName || t.kiliDefault;
+  const festival = state.festivalPreview ? FESTIVALS.find((x) => x.key === state.festivalPreview) ?? null : activeFestival(today);
+  const festivalName = festival ? (lang === "ta" ? festival.ta : festival.en) : "";
+  const kural = kuralFor(today);
   const stage = stageFor(state.daysShownUp);
   const journeyPlace = state.journey ? placeByKey(state.journey.placeKey) : undefined;
   const placeName = journeyPlace ? (lang === "ta" ? journeyPlace.ta : journeyPlace.en) : "";
@@ -110,6 +123,8 @@ export default function Today() {
       ? t.lineBack
       : away
       ? t.lineFlying(placeName)
+      : festival && !allDone
+        ? t.festivalNow(festivalName)
       : gone !== null && gone >= 2
         ? t.lineWelcomeBack
         : allDone
@@ -146,19 +161,17 @@ export default function Today() {
   const showThanksCard = !thanks && hour >= 17;
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col pb-28">
       {/* courtyard */}
       <section className="relative overflow-hidden rounded-b-[36px] bg-surface-2 px-5 pb-5 pt-[max(1rem,env(safe-area-inset-top))] text-turmeric/25 dark:text-turmeric/10">
         <KolamBackdrop id="kolam-today" />
+        {festival ? <FestivalDecor decor={festival.decor} /> : null}
         <div className="relative flex items-center justify-between gap-2">
           <div className="min-w-0">
             <p className="text-sm font-medium text-ink-2">{t.today}</p>
             <h1 className="text-[1.3rem] font-bold leading-snug text-ink">{t.greet(part, state.name)}</h1>
           </div>
           <div className="flex shrink-0 gap-2">
-            <Link href="/album" aria-label={t.album} className="flex h-12 w-12 items-center justify-center rounded-full bg-surface text-xl shadow-sm">
-              <span aria-hidden="true">📮</span>
-            </Link>
             <Link href="/signin" aria-label={t.saveProgress} className="flex h-12 w-12 items-center justify-center rounded-full bg-surface text-ink-2 shadow-sm">
               <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
                 <circle cx="12" cy="8" r="4" stroke="currentColor" strokeWidth="2" fill="none" />
@@ -177,6 +190,7 @@ export default function Today() {
         </div>
 
         <div className="relative mt-1 flex h-[170px] items-end justify-center">
+          {!away || flying ? <CourtyardItems wearing={state.wearing} /> : null}
           {away && !flying ? (
             <div className="flex flex-col items-center text-ink-2">
               <svg viewBox="0 0 200 120" width="190" height="114" aria-hidden="true">
@@ -191,7 +205,14 @@ export default function Today() {
             </div>
           ) : (
             <div className={flying ? "fly-away" : ""} style={{ transformOrigin: "50% 100%" }}>
-              <Kili size={Math.round(150 * STAGE_SCALE[stage])} mode={line && !flying ? "happy" : "idle"} title={kiliName} key={line ?? "idle"} />
+              <Kili
+                size={Math.round(150 * STAGE_SCALE[stage])}
+                mode={line && !flying ? "happy" : "idle"}
+                title={kiliName}
+                key={line ?? "idle"}
+                wear={state.wearing as Wear}
+                festival={festival?.kili ?? null}
+              />
             </div>
           )}
         </div>
@@ -295,6 +316,9 @@ export default function Today() {
                 >
                   <span className="text-2xl" aria-hidden="true">{r.emoji}</span>
                   <span className="min-w-0 flex-1">
+                    {r.id.startsWith("fest:") ? (
+                      <span className="block text-xs font-bold text-kumkum">{t.festivalGoalLabel} · {festivalName}</span>
+                    ) : null}
                     <span className={`block text-[1.02rem] font-medium text-ink ${on ? "line-through decoration-leaf/60" : ""}`}>{r.title}</span>
                     {r.time ? <span className="block text-sm tabular-nums text-ink-2">{fmtTime(r.time)}</span> : null}
                   </span>
@@ -353,12 +377,27 @@ export default function Today() {
           </section>
         ) : null}
 
+        <div className="mt-3">
+          <KuralCard t={t} lang={lang} kural={kural} />
+        </div>
+
         {/* testing helpers (removed before launch) */}
         <details className="mt-6 text-sm text-ink-2">
           <summary className="min-h-11 cursor-pointer py-3 text-center">{t.testing}</summary>
           <div className="grid gap-2">
             <button type="button" className="min-h-11 rounded-full border-2 border-line" onClick={() => setState({ dayOffset: state.dayOffset + 1 })}>
               {t.nextDay}
+            </button>
+            <button
+              type="button"
+              className="min-h-11 rounded-full border-2 border-line"
+              onClick={() => {
+                const i = FESTIVALS.findIndex((x) => x.key === state.festivalPreview);
+                setState({ festivalPreview: i + 1 < FESTIVALS.length ? FESTIVALS[i + 1].key : null });
+              }}
+            >
+              {t.previewFestival}
+              {state.festivalPreview ? `: ${festivalName}` : ""}
             </button>
             <button
               type="button"
@@ -417,6 +456,7 @@ export default function Today() {
           }}
         />
       ) : null}
+      <BottomNav />
     </main>
   );
 }

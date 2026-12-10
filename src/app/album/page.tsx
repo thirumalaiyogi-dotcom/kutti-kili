@@ -4,13 +4,14 @@ import Link from "next/link";
 import { useT } from "@/lib/useT";
 import { PLACES } from "@/lib/places";
 import { Postcard } from "@/components/Postcard";
+import { BottomNav } from "@/components/BottomNav";
 
 export default function Album() {
   const { t, lang, state } = useT();
   if (!state) return <main className="min-h-dvh" />;
   const got = state.postcards;
   return (
-    <main className="mx-auto min-h-dvh w-full max-w-md px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))]">
+    <main className="mx-auto min-h-dvh w-full max-w-md px-5 pb-28 pt-[max(1rem,env(safe-area-inset-top))]">
       <div className="flex h-12 items-center">
         <Link href="/today" aria-label={t.back} className="-ml-2 flex h-12 w-12 items-center justify-center rounded-full text-ink-2 active:bg-surface-2">
           <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
@@ -34,6 +35,7 @@ export default function Album() {
           );
         })}
       </ul>
+      <BottomNav />
     </main>
   );
 }

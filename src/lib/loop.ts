@@ -18,6 +18,8 @@ export type CheckIn = { mood: number; feelings: string[]; note: string };
 
 export type LoopState = {
   grains: number;
+  /** saved grains to spend in the shop: +1 for every grain earned */
+  wallet: number;
   bowlSize: number;
   /** date -> ids of goals done that day */
   done: Record<string, string[]>;
@@ -50,7 +52,7 @@ function showUp<S extends LoopState>(s: S, today: string): S {
 
 function addGrain<S extends LoopState>(s: S, today: string): S {
   const grains = Math.min(s.bowlSize, s.grains + 1);
-  let next = { ...s, grains };
+  let next = { ...s, grains, wallet: s.wallet + 1 };
   if (grains >= s.bowlSize && !s.journey) {
     const place = nextPlace(s.postcards, s.journeysDone);
     next = { ...next, grains: 0, journey: { placeKey: place.key, leftOn: today, status: "flying" } };
@@ -70,6 +72,7 @@ export function toggleGoal<S extends LoopState>(s: S, goalId: string, today: str
       ...s,
       done: { ...s.done, [today]: list.filter((g) => g !== goalId) },
       grains: Math.max(0, s.grains - 1),
+      wallet: Math.max(0, s.wallet - 1),
     };
     return { state, leftOnJourney: false };
   }
