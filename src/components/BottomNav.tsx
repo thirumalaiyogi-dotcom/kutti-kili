@@ -1,0 +1,43 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useT } from "@/lib/useT";
+
+const TABS = [
+  { href: "/today", key: "navToday", icon: "M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z" },
+  { href: "/shop", key: "navShop", icon: "M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8zM9 8V6a3 3 0 0 1 6 0v2" },
+  { href: "/album", key: "navAlbum", icon: "M4 6h16v12H4zM4 6l8 6 8-6" },
+  { href: "/festivals", key: "navFestivals", icon: "M12 3l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4L4.2 8.7l5.4-.8z" },
+] as const;
+
+export function BottomNav() {
+  const { t } = useT();
+  const path = usePathname();
+  return (
+    <nav
+      aria-label="Kutti Kili"
+      className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-bg/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
+    >
+      <ul className="mx-auto flex max-w-md">
+        {TABS.map((tab) => {
+          const on = path === tab.href;
+          return (
+            <li key={tab.href} className="flex-1">
+              <Link
+                href={tab.href}
+                aria-current={on ? "page" : undefined}
+                className={`flex min-h-16 flex-col items-center justify-center gap-0.5 text-[0.78rem] font-medium ${on ? "text-leaf" : "text-ink-2"}`}
+              >
+                <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+                  <path d={tab.icon} stroke="currentColor" strokeWidth="1.9" fill={on ? "currentColor" : "none"} fillOpacity={on ? 0.15 : 0} strokeLinejoin="round" strokeLinecap="round" />
+                </svg>
+                {t[tab.key]}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}

@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import type { Lang } from "./i18n";
 import type { LoopState } from "./loop";
+import type { ShopState } from "./shop";
 import { toDateKey, addDays } from "./dates";
 
 export type Role = "student" | "working" | "business" | "home";
@@ -10,7 +11,7 @@ export type Role = "student" | "working" | "business" | "home";
 /** A goal the user added with "+ சேர்". date null = every day. */
 export type CustomTask = { id: string; title: string; emoji: string; date: string | null; time: string | null };
 
-export type LocalState = LoopState & {
+export type LocalState = LoopState & ShopState & {
   version: 1;
   lang: Lang;
   name: string;
@@ -25,6 +26,8 @@ export type LocalState = LoopState & {
   tasks: CustomTask[];
   /** testing aid: pretend today is N days later */
   dayOffset: number;
+  /** testing aid: show a festival's look now */
+  festivalPreview: string | null;
 };
 
 export const DEFAULT_STATE: LocalState = {
@@ -52,6 +55,10 @@ export const DEFAULT_STATE: LocalState = {
   lastShownUp: null,
   tasks: [],
   dayOffset: 0,
+  wallet: 0,
+  owned: [],
+  wearing: {},
+  festivalPreview: null,
 };
 
 export function todayKey(s: Pick<LocalState, "dayOffset">): string {
@@ -71,7 +78,17 @@ function read(): LocalState {
   if (cache) return cache;
   try {
     const raw = window.localStorage.getItem(KEY);
-    cache = raw ? { ...DEFAULT_STATE, ...JSON.parse(raw) } : DEFAULT_STATE;
+    const saved = raw ? JSON.parse(raw) : null;
+    cache = saved ? { ...DEFAULT_STATE, ...saved } : DEFAULT_STATE;
+    // Phase 3 added the wallet: give earlier users the grains they already earned.
+    if (saved && saved.wallet === undefined) {
+      const c = cache!;
+      const earned =
+        Object.values(c.done).reduce((n, ids) => n + ids.length, 0) +
+        Object.keys(c.checkins).length +
+        Object.keys(c.thanks).length;
+      cache = { ...c, wallet: earned };
+    }
   } catch {
     cache = DEFAULT_STATE;
   }
