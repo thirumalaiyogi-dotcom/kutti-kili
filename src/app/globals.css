@@ -1,26 +1,166 @@
 @import "tailwindcss";
 
+/* ------------------------------------------------------------------ */
+/* Design tokens: leaf green, turmeric, kumkum accent, courtyard white */
+/* ------------------------------------------------------------------ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+  --bg: #fbf7ef;          /* courtyard off-white */
+  --surface: #ffffff;
+  --surface-2: #f3eee2;
+  --ink: #1d2a22;
+  --ink-2: #55625a;
+  --line: #e6dfcf;
+  --leaf: #2f8a4d;        /* primary action */
+  --leaf-ink: #ffffff;
+  --leaf-soft: #e3f1e5;
+  --turmeric: #e9a81f;
+  --turmeric-soft: #fbefd0;
+  --kumkum: #c4122f;      /* tiny accent only */
+  --focus: #1f6fd1;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --kili-body: #47a663;
+  --kili-mid: #5cb873;
+  --kili-dark: #2e7d47;
+  --kili-belly: #b5df8a;
+  --kili-turmeric: #efb02b;
+  --kili-beak: #dd4a3a;
+  --kili-beak-dark: #a9332a;
+  --kili-eyering: #f6f2e4;
+  --kili-feet: #b98466;
+  --kili-shadow: rgba(29, 42, 34, 0.1);
+  --egg-shell: #fffaf0;
+  --egg-line: #eadfc6;
+  --egg-crack: #8b7b5c;
+
+  --radius: 20px;
+  --radius-lg: 28px;
+  color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --bg: #121714;
+    --surface: #1a211c;
+    --surface-2: #222b25;
+    --ink: #eef2ec;
+    --ink-2: #a7b3aa;
+    --line: #2f3a33;
+    --leaf: #5cc07a;
+    --leaf-ink: #0d1a11;
+    --leaf-soft: #1e3325;
+    --turmeric: #f0b93f;
+    --turmeric-soft: #3a3020;
+    --kumkum: #ff5a6e;
+    --focus: #7fb4ff;
+    --kili-shadow: rgba(0, 0, 0, 0.35);
+    --kili-eyering: #e9e5d6;
+    --egg-shell: #f4ecda;
+    --egg-line: #cfc3a6;
+    color-scheme: dark;
   }
 }
 
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-line: var(--line);
+  --color-leaf: var(--leaf);
+  --color-leaf-ink: var(--leaf-ink);
+  --color-leaf-soft: var(--leaf-soft);
+  --color-turmeric: var(--turmeric);
+  --color-turmeric-soft: var(--turmeric-soft);
+  --color-kumkum: var(--kumkum);
+  --font-sans: var(--font-latin), var(--font-tamil), system-ui, sans-serif;
+  --radius-card: var(--radius);
+  --radius-sheet: var(--radius-lg);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-latin), var(--font-tamil), system-ui, sans-serif;
+  /* Tamil script needs a little more line height to breathe */
+  line-height: 1.55;
+}
+
+:lang(ta) h1,
+:lang(ta) h2 {
+  line-height: 1.4;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Motion (all of it switched off for reduced motion)                  */
+/* ------------------------------------------------------------------ */
+@keyframes kili-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+@keyframes kili-hop {
+  0%, 100% { transform: translateY(0) scale(1); }
+  30% { transform: translateY(-14px) scale(1.03, 0.97); }
+  60% { transform: translateY(0) scale(0.98, 1.02); }
+}
+@keyframes kili-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+@keyframes egg-wobble {
+  0%, 100% { transform: rotate(0); }
+  20% { transform: rotate(-7deg); }
+  40% { transform: rotate(6deg); }
+  60% { transform: rotate(-4deg); }
+  80% { transform: rotate(2deg); }
+}
+@keyframes egg-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.025); }
+}
+@keyframes crack-draw {
+  from { stroke-dashoffset: 200; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes pop-in {
+  0% { opacity: 0; transform: translateY(16px) scale(0.85); }
+  70% { opacity: 1; transform: translateY(-4px) scale(1.03); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes sparkle {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.4); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1); }
+}
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.kili-bob { animation: kili-bob 3.2s ease-in-out infinite; }
+.kili-hop { animation: kili-hop 0.7s ease-out 2; }
+.kili-blink { animation: kili-blink 4.5s infinite; }
+.egg-breathe { animation: egg-breathe 2.6s ease-in-out infinite; transform-origin: 50% 90%; }
+.egg-wobble { animation: egg-wobble 0.8s ease-in-out; transform-origin: 50% 90%; }
+.crack-draw { stroke-dasharray: 200; animation: crack-draw 0.5s ease-out forwards; }
+.pop-in { animation: pop-in 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+.sparkle { animation: sparkle 0.9s ease-out forwards; }
+.fade-up { animation: fade-up 0.35s ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
