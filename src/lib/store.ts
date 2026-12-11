@@ -6,13 +6,14 @@ import type { LoopState } from "./loop";
 import type { ShopState } from "./shop";
 import { toDateKey, addDays } from "./dates";
 import type { Exam, FocusTimer } from "./calm";
+import { makeCode, type SocialState } from "./social";
 
 export type Role = "student" | "working" | "business" | "home";
 
 /** A goal the user added with "+ சேர்". date null = every day. */
 export type CustomTask = { id: string; title: string; emoji: string; date: string | null; time: string | null };
 
-export type LocalState = LoopState & ShopState & {
+export type LocalState = LoopState & ShopState & SocialState & {
   version: 1;
   lang: Lang;
   name: string;
@@ -73,6 +74,11 @@ export const DEFAULT_STATE: LocalState = {
   focusDone: {},
   timer: null,
   voiceOn: true,
+  myCode: "",
+  friends: [],
+  vibesIn: [],
+  vibesSent: {},
+  nest: null,
 };
 
 /** Count one finished calm tool for today. */
@@ -107,6 +113,11 @@ function read(): LocalState {
         Object.keys(c.checkins).length +
         Object.keys(c.thanks).length;
       cache = { ...c, wallet: earned };
+    }
+    // Phase 5: every phone gets its own friend code once.
+    if (!cache!.myCode) {
+      cache = { ...cache!, myCode: makeCode() };
+      if (saved) window.localStorage.setItem(KEY, JSON.stringify(cache));
     }
   } catch {
     cache = DEFAULT_STATE;

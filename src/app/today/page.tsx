@@ -269,6 +269,14 @@ export default function Today() {
           </section>
         ) : null}
 
+        {/* kind words from friends */}
+        {state.vibesIn.some((v) => !v.seen) ? (
+          <Link href="/friends" className="pop-in mt-3 flex min-h-14 items-center gap-3 rounded-card bg-turmeric-soft px-4 py-3 font-semibold text-ink">
+            <span className="text-2xl" aria-hidden="true">💌</span>
+            {t.newVibes(state.vibesIn.filter((v) => !v.seen).length)}
+          </Link>
+        ) : null}
+
         {/* morning / night prompts */}
         {showCheckinCard ? (
           <PromptCard icon="☀️" title={t.checkinCardTitle} body={t.checkinCardBody} onClick={() => setSheet("checkin")} />
@@ -380,6 +388,9 @@ export default function Today() {
         <div className="mt-3">
           <KuralCard t={t} lang={lang} kural={kural} />
         </div>
+        <Link href="/festivals" className="mt-3 flex min-h-12 items-center justify-center rounded-full border-2 border-line font-medium text-ink-2">
+          {t.festivalsLink}
+        </Link>
 
         {/* testing helpers (removed before launch) */}
         <details className="mt-6 text-sm text-ink-2">

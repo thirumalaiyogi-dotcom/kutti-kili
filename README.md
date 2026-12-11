@@ -209,7 +209,28 @@ Logic lives in `src/lib/calm.ts` (tested in `tests/calm.test.ts`), sounds and vo
 - [ ] Add an exam for 2 days from now: it shows "இன்னும் 2 நாள்" in yellow.
 - [ ] The call buttons on the help page open the phone dialler.
 
+## Phase 5: friends and family ✅ (sample mode until a server is connected)
+
+The **நண்பர்கள்** tab replaces the festivals tab (festivals are now a button on Today).
+
+- **Friend code** `KILI-XXXXXX` made once per phone, with copy and "send on WhatsApp".
+- **Add by code**, friend requests (accept/decline), and a friend list showing each Kili, its stage,
+  and "here today". Nothing else about a friend is shown.
+- **Vibes**: 6 preset kind words only (கலக்கு!, சாப்பிட்டியா?, ...). No free text between people, and each
+  vibe can go to the same friend once a day. New vibes show on Today and as a dot on the tab.
+- **குடும்ப கூடு (family nest)**: create or join with a code, everyone's goals fill one pot of 30 grains a week
+  (Monday to Sunday), members' Kilis and weekly goal counts, vibes to members.
+- **No server yet** (the owner chose this): adding a real code explains that, and "show sample friends"
+  fills in clearly tagged sample friends who reply to vibes, so the whole flow can be tried.
+
+### Server side, ready for later
+
+`supabase/migrations/20261210010000_friends_nest.sql` adds `daily_marks`, `nests`, `nest_members`, the
+functions `add_friend(code)`, `my_friends()`, `create_nest(name)`, `join_nest(code)`, and fixes a policy so only
+the person who was asked can accept a friend request. `supabase/tests/rls_friends_test.sql` checks that
+friends see only "here today", nest members see goal counts, strangers see nothing, and moods never leave.
+Run all database checks with `npm run test:db`.
+
 ## Roadmap
 
-5 friends and family ·
 6 sharing · 7 notifications and ₹99 unlock · 8 world-class polish.
