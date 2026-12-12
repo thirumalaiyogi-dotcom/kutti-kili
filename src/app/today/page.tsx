@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { resetState, setState, todayKey, updateState, type LocalState } from "@/lib/store";
+import { setState, todayKey, updateState, type LocalState } from "@/lib/store";
 import { useT } from "@/lib/useT";
 import { templateByKey } from "@/lib/goals";
 import { addDays } from "@/lib/dates";
@@ -112,7 +112,12 @@ export default function Today() {
     return [...fest, ...[...tpl, ...custom].sort((a, b) => (a.time ?? "99").localeCompare(b.time ?? "99"))];
   }, [state, lang, today]);
 
-  if (!state?.onboardedAt) return <main className="min-h-dvh" />;
+  if (!state?.onboardedAt)
+    return (
+      <main className="grid min-h-dvh place-items-center" aria-busy="true">
+        <Kili size={120} title={t.kiliDefault} />
+      </main>
+    );
 
   const kiliName = state.kiliName || t.kiliDefault;
   const festival = state.festivalPreview ? FESTIVALS.find((x) => x.key === state.festivalPreview) ?? null : activeFestival(today);
@@ -418,36 +423,6 @@ export default function Today() {
           </Link>
         </div>
 
-        {/* testing helpers (removed before launch) */}
-        <details className="mt-6 text-sm text-ink-2">
-          <summary className="min-h-11 cursor-pointer py-3 text-center">{t.testing}</summary>
-          <div className="grid gap-2">
-            <button type="button" className="min-h-11 rounded-full border-2 border-line" onClick={() => setState({ dayOffset: state.dayOffset + 1 })}>
-              {t.nextDay}
-            </button>
-            <button
-              type="button"
-              className="min-h-11 rounded-full border-2 border-line"
-              onClick={() => {
-                const i = FESTIVALS.findIndex((x) => x.key === state.festivalPreview);
-                setState({ festivalPreview: i + 1 < FESTIVALS.length ? FESTIVALS[i + 1].key : null });
-              }}
-            >
-              {t.previewFestival}
-              {state.festivalPreview ? `: ${festivalName}` : ""}
-            </button>
-            <button
-              type="button"
-              className="min-h-11 rounded-full border-2 border-line"
-              onClick={() => {
-                resetState();
-                router.replace("/onboarding");
-              }}
-            >
-              {lang === "ta" ? "மீண்டும் தொடங்கு" : "Restart onboarding"}
-            </button>
-          </div>
-        </details>
       </div>
 
       {sheet === "checkin" ? (

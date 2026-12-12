@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { setState, type Role } from "@/lib/store";
+import { DEFAULT_STATE, setState, type Role } from "@/lib/store";
 import { useT } from "@/lib/useT";
 import { orderedTemplates, ROLE_SUGGESTIONS, MAX_GOALS } from "@/lib/goals";
 import { Kili } from "@/components/Kili";
@@ -25,7 +25,9 @@ function buzz(ms = 15) {
 }
 
 export default function Onboarding() {
-  const { t, lang, state } = useT();
+  const { t, lang, state: saved } = useT();
+  // Before the phone's saved data is read (and in the first HTML), show the welcome screen right away.
+  const state = saved ?? DEFAULT_STATE;
   const router = useRouter();
   const [step, setStep] = useState<Step>("lang");
   const heading = useRef<HTMLHeadingElement>(null);
@@ -34,8 +36,6 @@ export default function Onboarding() {
   useEffect(() => {
     heading.current?.focus();
   }, [step]);
-
-  if (!state) return <main className="min-h-dvh" />;
 
   const idx = STEPS.indexOf(step);
   const go = (s: Step) => {
@@ -85,7 +85,7 @@ export default function Onboarding() {
         <span className="w-12" />
       </div>
 
-      <div key={step} className="fade-up flex flex-1 flex-col">
+      <div key={step} className={`${step === "lang" ? "" : "fade-up "}flex flex-1 flex-col`}>
         {step === "lang" && <LangStep t={t} lang={lang} headingRef={heading} onNext={() => go("role")} />}
         {step === "role" && <RoleStep t={t} state={state} headingRef={heading} onNext={() => go("hatch")} />}
         {step === "hatch" && <HatchStep t={t} state={state} headingRef={heading} onNext={() => go("goals")} />}

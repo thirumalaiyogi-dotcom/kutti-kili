@@ -25,7 +25,7 @@ export default function Shop() {
     return (
       <li key={item.key} className={`flex flex-col rounded-card border-2 bg-surface p-3 ${on ? "border-leaf" : "border-line"}`}>
         {isNew ? (
-          <span className="mb-1 self-start rounded-full bg-kumkum px-2 py-0.5 text-[0.7rem] font-bold text-white">{t.newFriday}</span>
+          <span className="mb-1 self-start rounded-full bg-kumkum px-2 py-0.5 text-[0.7rem] font-bold text-bg">{t.newFriday}</span>
         ) : null}
         <span className="flex h-14 items-center justify-center text-4xl" aria-hidden="true">
           {item.color ? <span className="h-10 w-10 rounded-full border-4 border-[#efc04f]" style={{ background: item.color }} /> : item.emoji}

@@ -266,6 +266,18 @@ Logic in `src/lib/report.ts` (tested in `tests/report.test.ts`), drawing in `src
 
 **Setup (Vercel > Project > Settings > Environment Variables)**: `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, `UNLOCK_SECRET`, `ADMIN_KEY` (see `.env.example`). Use Razorpay **test** keys first. Without keys the app says "payments coming soon" and nothing breaks.
 
+## Phase 8: polish ✅
+
+- **Accessibility**: axe (WCAG 2.1 AA) runs on every page in Tamil and English, light and dark, with sheets open. 12 issues were fixed, all colour contrast: the primary green is now `#24733f` (5.8:1 on white). Result: 0 violations.
+- **Speed**: Lighthouse on mobile scores 92–99 for performance and 100 for accessibility, best practices and SEO. The first-time welcome screen is now in the first HTML, so it no longer paints blank.
+- **Privacy**: `/privacy` in plain Tamil and English. Settings > Your data can download everything as JSON or delete everything (with a confirm sheet). There are no ads, analytics or trackers. Security headers are set in `next.config.ts`.
+- **Resilience**: a friendly Kili 404 and error page. The service worker also caches `/help`, calm tools, settings and privacy for offline use.
+- **Testing tools** moved off Today. Open `/settings?test=1` to pretend it's tomorrow, preview festivals or restart onboarding.
+- **Tests**:
+  - `npm test`: 53 unit tests
+  - `npm run build && npm run e2e`: 9 Playwright smoke tests, including axe on every route, a 320px overflow check, reminder deep links, the ₹99 lock, delete-all and the 404
+  - GitHub Actions (`.github/workflows/ci.yml`) runs tsc, lint, unit, build and e2e on every PR.
+
 ## Roadmap
 
-8 world-class polish.
+All 8 phases are done. Next, when you are ready: a Supabase project for real friends and cloud backup, and Razorpay live keys.

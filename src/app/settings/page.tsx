@@ -2,7 +2,10 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { setState, todayKey } from "@/lib/store";
+import { FESTIVALS } from "@/lib/festivals";
+import { resetState, setState, todayKey } from "@/lib/store";
+import { useRouter } from "next/navigation";
+import { Sheet } from "@/components/Sheet";
 import { useT } from "@/lib/useT";
 import { CalmHeader } from "@/components/CalmHeader";
 import { Kili } from "@/components/Kili";
@@ -44,9 +47,15 @@ export default function Settings() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [payId, setPayId] = useState("");
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [testMode, setTestMode] = useState(false);
+  const router = useRouter();
 
   useEffect(() => {
-    const id = setTimeout(() => setPerm(notifyStatus()), 0);
+    const id = setTimeout(() => {
+      setPerm(notifyStatus());
+      setTestMode(new URLSearchParams(location.search).has("test"));
+    }, 0);
     return () => clearTimeout(id);
   }, []);
 
@@ -94,6 +103,25 @@ export default function Settings() {
     setMsg(null);
     explain(await restoreUnlock(payId), t.restoreFailed);
     setBusy(false);
+  };
+
+  const exportData = () => {
+    const url = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `kutti-kili-${today}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  };
+
+  const deleteAll = async () => {
+    try {
+      await caches.delete("kili-reminders");
+    } catch {
+      /* no Cache Storage */
+    }
+    resetState();
+    router.replace("/onboarding");
   };
 
   const validPay = /^pay_[A-Za-z0-9]{6,30}$/.test(payId.trim());
@@ -204,6 +232,20 @@ export default function Settings() {
         ) : null}
       </Section>
 
+      <Section id="data" title={t.myData}>
+        <p className="mb-3 text-sm text-ink-2">{t.myDataBody}</p>
+        <Link href="/privacy" className="flex min-h-14 items-center justify-between rounded-card border-2 border-line bg-surface px-4 text-base font-medium text-ink">
+          <span className="min-w-0">{t.privacyLink}</span>
+          <span aria-hidden="true">›</span>
+        </Link>
+        <button type="button" onClick={exportData} className="mt-3 flex min-h-14 w-full items-center rounded-card border-2 border-line bg-surface px-4 text-left text-base font-medium text-ink">
+          {t.exportData}
+        </button>
+        <button type="button" onClick={() => setConfirmDelete(true)} className="mt-3 flex min-h-14 w-full items-center rounded-card border-2 border-kumkum/40 bg-surface px-4 text-left text-base font-semibold text-kumkum">
+          {t.deleteAll}
+        </button>
+      </Section>
+
       <Section title={t.setAccount}>
         <Link href="/signin" className="flex min-h-14 items-center justify-between rounded-card border-2 border-line bg-surface px-4 text-base font-medium text-ink">
           <span className="min-w-0">{t.saveProgress}</span>
@@ -214,6 +256,40 @@ export default function Settings() {
           <span aria-hidden="true">›</span>
         </Link>
       </Section>
+
+      {testMode ? (
+        <Section title={t.testTools}>
+          <div className="grid gap-2 text-sm">
+            <button type="button" className="min-h-11 rounded-full border-2 border-line" onClick={() => setState({ dayOffset: state.dayOffset + 1 })}>
+              {t.nextDay} ({today})
+            </button>
+            <button
+              type="button"
+              className="min-h-11 rounded-full border-2 border-line"
+              onClick={() => {
+                const i = FESTIVALS.findIndex((x) => x.key === state.festivalPreview);
+                setState({ festivalPreview: i + 1 < FESTIVALS.length ? FESTIVALS[i + 1].key : null });
+              }}
+            >
+              {t.previewFestival}
+              {state.festivalPreview ? `: ${state.festivalPreview}` : ""}
+            </button>
+            <button type="button" className="min-h-11 rounded-full border-2 border-line" onClick={() => { resetState(); router.replace("/onboarding"); }}>
+              {t.restartOnboarding}
+            </button>
+          </div>
+        </Section>
+      ) : null}
+
+      <Sheet open={confirmDelete} onClose={() => setConfirmDelete(false)} title={t.deleteTitle} closeLabel={t.close}>
+        <p className="mt-2 text-ink">{t.deleteBody}</p>
+        <div className="mt-5 grid gap-2">
+          <button type="button" onClick={deleteAll} className="min-h-14 rounded-full bg-kumkum text-lg font-semibold text-bg">
+            {t.deleteYes}
+          </button>
+          <GhostButton onClick={() => setConfirmDelete(false)}>{t.deleteNo}</GhostButton>
+        </div>
+      </Sheet>
     </main>
   );
 }
