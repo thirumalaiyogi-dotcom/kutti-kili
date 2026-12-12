@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { useLocalState } from "@/lib/store";
 import { showReminder, syncPlan } from "@/lib/notify";
+import { setSfxEnabled } from "@/lib/sfx";
 
 /**
  * Keeps Kili's reminder plan fresh while the app is open, and shows the next one if the app
@@ -14,6 +15,11 @@ export function ReminderClock() {
   const key = s
     ? [s.onboardedAt ? 1 : 0, s.remindersOn, s.morning, s.evening, s.lang, s.name, s.kiliName, today].join("|")
     : "";
+
+  const sfxOn = s?.sfxOn ?? true;
+  useEffect(() => {
+    setSfxEnabled(sfxOn);
+  }, [sfxOn]);
 
   useEffect(() => {
     if (!s || !s.onboardedAt) return;

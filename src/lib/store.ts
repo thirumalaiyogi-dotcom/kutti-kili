@@ -41,6 +41,8 @@ export type LocalState = LoopState & ShopState & SocialState & PremiumState & {
   voiceOn: boolean;
   /** Phase 7: asked the phone for notification permission once */
   notifyAsked: boolean;
+  /** Phase 9: chirps and little sounds */
+  sfxOn: boolean;
 };
 
 export const DEFAULT_STATE: LocalState = {
@@ -84,6 +86,7 @@ export const DEFAULT_STATE: LocalState = {
   nest: null,
   premium: null,
   notifyAsked: false,
+  sfxOn: true,
 };
 
 /** Count one finished calm tool for today. */

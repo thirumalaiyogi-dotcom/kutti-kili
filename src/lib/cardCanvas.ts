@@ -43,8 +43,11 @@ export async function newCard(theme: Theme) {
 
 /** Draw the Kili that is on the page (with its outfit), colours resolved. */
 export async function drawKili(g: CanvasRenderingContext2D, x: number, y: number, w: number) {
-  const svg = document.querySelector("svg[data-kili]");
-  if (!svg) return;
+  const live = document.querySelector("svg[data-kili]");
+  if (!live) return;
+  // A still pose for the card: drop the parts that only show while flying or sleeping.
+  const svg = live.cloneNode(true) as SVGSVGElement;
+  svg.querySelectorAll(".k-wing-far, .k-eye-shut, .k-zzz").forEach((n) => n.remove());
   const css = getComputedStyle(document.documentElement);
   const markup = svg.outerHTML
     .replace(/var\((--[\w-]+)\)/g, (_, v) => css.getPropertyValue(v).trim() || "#000")

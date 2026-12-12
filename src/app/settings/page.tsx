@@ -183,6 +183,9 @@ export default function Settings() {
         <div className="mt-3">
           <Toggle on={state.voiceOn} label={`🗣️ ${t.setVoice}`} onChange={(v) => setState({ voiceOn: v })} />
         </div>
+        <div className="mt-3">
+          <Toggle on={state.sfxOn} label={`🐦 ${t.setSfx}`} onChange={(v) => setState({ sfxOn: v })} />
+        </div>
       </Section>
 
       <Section id="premium" title={t.premiumTitle}>

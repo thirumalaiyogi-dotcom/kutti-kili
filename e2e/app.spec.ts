@@ -93,3 +93,39 @@ test("unknown pages show Kili's friendly 404", async ({ page }) => {
   expect(res?.status()).toBe(404);
   await expect(page.getByRole("link", { name: /முகப்புக்குச் செல்|Go home/ })).toBeVisible();
 });
+
+test("the egg cracks with each tap and Kili hatches on the third", async ({ page }) => {
+  await page.goto("/onboarding");
+  await page.getByRole("button", { name: "அடுத்து" }).click();
+  await page.getByRole("radio").first().click();
+  await page.getByRole("button", { name: "அடுத்து" }).click();
+  const egg = page.getByRole("button", { name: /முட்டை/ }).first();
+  await egg.click();
+  await egg.click();
+  await expect(page.locator("svg[data-kili]")).toHaveCount(0);
+  await egg.click();
+  await expect(page.locator("svg[data-kili]")).toBeVisible();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("kutti-kili:v1") || "{}").hatched)).toBe(true);
+});
+
+test("Kili lives in the courtyard: a rigged body that hops when tapped", async ({ page }) => {
+  await seeded(page, "en");
+  await page.goto("/today");
+  const kili = page.locator("button:has(svg[data-kili])").first();
+  await kili.click();
+  await expect(page.locator("svg[data-kili]").first()).toHaveAttribute("data-action", "hop");
+  for (const part of ["k-head", "k-wing", "k-tail", "k-leg-l", "k-leg-r"]) {
+    await expect(page.locator(`svg[data-kili] .${part}`).first()).toBeAttached();
+  }
+});
+
+test("at night Kili is asleep", async ({ page }) => {
+  await page.addInitScript(() => {
+    Date.prototype.getHours = function () {
+      return 23;
+    };
+  });
+  await seeded(page, "en");
+  await page.goto("/today");
+  await expect(page.locator("svg[data-kili]").first()).toHaveAttribute("data-action", "sleep", { timeout: 5000 });
+});

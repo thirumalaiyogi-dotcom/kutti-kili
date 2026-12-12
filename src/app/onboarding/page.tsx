@@ -8,6 +8,7 @@ import { useT } from "@/lib/useT";
 import { orderedTemplates, ROLE_SUGGESTIONS, MAX_GOALS } from "@/lib/goals";
 import { Kili } from "@/components/Kili";
 import { Egg } from "@/components/Egg";
+import { play } from "@/lib/sfx";
 import { KolamBackdrop } from "@/components/Kolam";
 import { Check, Chip, GhostButton, PrimaryButton, TextField } from "@/components/ui";
 
@@ -212,26 +213,42 @@ function RoleStep({ t, state, headingRef, onNext }: { t: T; state: S; headingRef
 const SPARKS = [
   [-70, -50], [70, -60], [-90, 10], [90, 0], [-50, 60], [55, 55], [0, -90], [-20, 80],
 ];
+const FEATHERS: [number, number, number, string][] = [
+  [-60, 30, 0, "var(--kili-body)"], [50, -20, 200, "var(--kili-mid)"], [-20, 60, 380, "var(--kili-belly)"],
+  [70, 40, 520, "var(--kili-body)"], [-80, -40, 300, "var(--kili-mid)"], [20, -60, 650, "var(--kili-body)"],
+];
+const TAPS_TO_HATCH = 3;
 
 function HatchStep({ t, state, headingRef, onNext }: { t: T; state: S; headingRef: HRef; onNext: () => void }) {
-  const [phase, setPhase] = useState<"egg" | "wobble" | "crack" | "hatched">(state.hatched ? "hatched" : "egg");
+  const [cracks, setCracks] = useState(state.hatched ? TAPS_TO_HATCH : 0);
+  const [phase, setPhase] = useState<"egg" | "split" | "hatched">(state.hatched ? "hatched" : "egg");
+  const [jolt, setJolt] = useState(0);
+  const [shellGone, setShellGone] = useState(state.hatched);
 
   const tap = () => {
     if (phase !== "egg") return;
-    buzz(20);
-    setPhase("wobble");
+    const n = cracks + 1;
+    setCracks(n);
+    setJolt((j) => j + 1);
+    play("crack");
+    buzz(20 + n * 10);
+    if (n < TAPS_TO_HATCH) return;
     setTimeout(() => {
-      buzz(25);
-      setPhase("crack");
-    }, 800);
+      setPhase("split");
+      play("shatter");
+      buzz(60);
+    }, 450);
     setTimeout(() => {
-      buzz(40);
       setPhase("hatched");
       setState({ hatched: true });
-    }, 1500);
+      play("chirp2");
+      setTimeout(() => play("sparkle"), 250);
+    }, 750);
+    setTimeout(() => setShellGone(true), 2400);
   };
 
   const hatched = phase === "hatched";
+  const showShell = phase === "split" || (hatched && !shellGone);
 
   return (
     <>
@@ -242,8 +259,15 @@ function HatchStep({ t, state, headingRef, onNext }: { t: T; state: S; headingRe
       />
       <div className="relative flex min-h-64 items-center justify-center" aria-live="polite">
         <div className="absolute inset-x-0 top-1/2 h-40 -translate-y-1/2 rounded-full bg-turmeric-soft blur-2xl" aria-hidden="true" />
+        {phase !== "egg" ? (
+          <span
+            aria-hidden="true"
+            className="light-burst pointer-events-none absolute left-1/2 top-1/2 h-48 w-48 rounded-full"
+            style={{ background: "radial-gradient(circle, #fff8d6 0%, rgba(255,214,102,.55) 40%, transparent 70%)" }}
+          />
+        ) : null}
         {hatched ? (
-          <div className="pop-in relative">
+          <div className="relative">
             {SPARKS.map(([dx, dy], i) => (
               <span
                 key={i}
@@ -257,21 +281,48 @@ function HatchStep({ t, state, headingRef, onNext }: { t: T; state: S; headingRe
                 }}
               />
             ))}
-            <Kili size={190} title={state.kiliName || t.kiliDefault} />
+            {!shellGone
+              ? FEATHERS.map(([x, fx, delay, color], i) => (
+                  <span
+                    key={`f${i}`}
+                    aria-hidden="true"
+                    className="feather absolute top-6 h-4 w-2 rounded-[60%_60%_60%_60%/90%_90%_30%_30%]"
+                    style={{ left: `calc(50% + ${x}px)`, background: color, animationDelay: `${delay}ms`, ["--fx" as string]: `${fx}px`, ["--fr" as string]: `${i % 2 ? 220 : -200}deg` }}
+                  />
+                ))
+              : null}
+            <div className="chick-rise">
+              <Kili size={190} action={shellGone ? "idle" : "hop"} title={state.kiliName || t.kiliDefault} />
+            </div>
           </div>
-        ) : (
+        ) : null}
+        {showShell ? (
+          <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+            <Egg size={180} split />
+          </div>
+        ) : null}
+        {phase === "egg" ? (
           <button
             type="button"
             onClick={tap}
             aria-label={`${t.eggTitle}. ${t.eggTap}`}
-            className={`relative rounded-full ${phase === "egg" ? "egg-breathe" : phase === "wobble" ? "egg-wobble" : ""}`}
+            className="relative rounded-full"
           >
-            <Egg size={180} cracked={phase === "crack"} />
+            <span key={jolt} className={`block ${jolt ? "egg-jolt" : "egg-breathe"}`}>
+              <Egg size={180} crack={cracks} />
+            </span>
           </button>
-        )}
+        ) : null}
       </div>
       {!hatched ? (
-        <p className="mt-2 text-center text-base font-medium text-leaf">{t.eggTap} 👆</p>
+        <div className="mt-2 flex flex-col items-center gap-2">
+          <p className="text-center text-base font-medium text-leaf">{t.eggTap} 👆</p>
+          <div className="flex gap-2" aria-hidden="true">
+            {Array.from({ length: TAPS_TO_HATCH }, (_, i) => (
+              <span key={i} className={`h-2.5 w-2.5 rounded-full transition ${i < cracks ? "scale-125 bg-turmeric" : "bg-line"}`} />
+            ))}
+          </div>
+        </div>
       ) : (
         <div className="fade-up mt-4">
           <TextField

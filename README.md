@@ -278,6 +278,15 @@ Logic in `src/lib/report.ts` (tested in `tests/report.test.ts`), drawing in `src
   - `npm run build && npm run e2e`: 9 Playwright smoke tests, including axe on every route, a 320px overflow check, reminder deep links, the ₹99 lock, delete-all and the 404
   - GitHub Actions (`.github/workflows/ci.yml`) runs tsc, lint, unit, build and e2e on every PR.
 
+## Phase 9: Kili comes alive ✅
+
+- **Rigged Kili** (`src/components/Kili.tsx` + "Kili rig" in `globals.css`): body, head, near and far wing, tail and two legs are separate parts with their own pivots. Actions: `idle` (breathe, blink, tail sway, looks around), `look`, `walk`, `peck`, `fly` (both wings beat, legs tuck), `sleep` (eyes shut, head tucked, floating z), `hop` (squash and stretch, wing flutter, open beak).
+- **Living courtyard** (`LiveKili.tsx`): Kili wanders, turns to face where it walks, pecks at grains, naps from 10 PM to 5 AM, and hops and chirps when tapped or when you finish something. With reduced motion, Kili stays put.
+- **Hatching**: tap the egg 3 times. Cracks spread and light leaks out, then the shell top flies off, shards and feathers scatter, a light bursts, and the chick rises from the bottom shell with a chirp.
+- **Goal tick**: a grain flies from your finger into Kili's bowl. When the bowl fills, Kili flaps away on the journey.
+- **Sounds** (`src/lib/sfx.ts`): chirps, crack, shatter, wing flaps, grain, sparkle and yawn, all synthesised with Web Audio (no files, no licences). They can be turned off in Settings.
+- Demo video: `kili-alive.mp4` in the project files.
+
 ## Roadmap
 
 All 8 phases are done. Next, when you are ready: a Supabase project for real friends and cloud backup, and Razorpay live keys.

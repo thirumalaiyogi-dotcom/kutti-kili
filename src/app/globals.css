@@ -195,3 +195,152 @@ dialog.sheet[open] { animation: sheet-up 0.28s cubic-bezier(0.2, 0.9, 0.3, 1) bo
   transition-timing-function: ease-in-out;
   will-change: transform;
 }
+
+/* ------------------------------------------------------------------ */
+/* Phase 9: Kili rig. Every part has its own pivot in SVG units.       */
+/* ------------------------------------------------------------------ */
+.kili * { transform-box: view-box; }
+.kili .k-all { transform-origin: 100px 196px; }
+.kili .k-body { transform-origin: 100px 186px; }
+.kili .k-head { transform-origin: 108px 104px; }
+.kili .k-wing { transform-origin: 74px 106px; }
+.kili .k-wing-far { transform-origin: 116px 106px; opacity: 0; }
+.kili .k-tail { transform-origin: 96px 166px; }
+.kili .k-leg-l { transform-origin: 88px 180px; }
+.kili .k-leg-r { transform-origin: 114px 180px; }
+.kili .k-eye { transform-origin: 118px 92px; animation: kili-blink 4.5s infinite; }
+.kili .k-pupil { transform-origin: 118px 92px; }
+.kili .k-eye-shut { opacity: 0; }
+.kili .k-shadow { transform-origin: 100px 206px; }
+.kili .k-jaw { transform-origin: 134px 106px; }
+.kili-still .k-eye { animation: none; }
+
+@keyframes k-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.02, 1.035); } }
+@keyframes k-sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(4deg); } }
+@keyframes k-look {
+  0%, 30%, 100% { transform: rotate(0); }
+  36%, 50% { transform: rotate(-10deg); }
+  58%, 72% { transform: rotate(7deg) translateX(2px); }
+  80% { transform: rotate(0); }
+}
+@keyframes k-peek { 0%, 30%, 100% { transform: translate(0, 0); } 36%, 50% { transform: translate(2px, -1px); } 58%, 72% { transform: translate(3px, 1px); } }
+@keyframes k-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes k-step { 0%, 100% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-5px) rotate(-2deg); } 50% { transform: translateY(0) rotate(0); } 75% { transform: translateY(-5px) rotate(2deg); } }
+@keyframes k-leg-a { 0%, 100% { transform: rotate(16deg); } 50% { transform: rotate(-16deg); } }
+@keyframes k-leg-b { 0%, 100% { transform: rotate(-16deg); } 50% { transform: rotate(16deg); } }
+@keyframes k-peck {
+  0%, 40%, 100% { transform: rotate(0) translate(0, 0); }
+  50% { transform: rotate(34deg) translate(6px, 10px); }
+  58% { transform: rotate(6deg) translate(0, 2px); }
+  66% { transform: rotate(34deg) translate(6px, 10px); }
+  76% { transform: rotate(0) translate(0, 0); }
+}
+@keyframes k-lean { 0%, 40%, 80%, 100% { transform: rotate(0); } 50%, 70% { transform: rotate(8deg); } }
+@keyframes k-flap { 0%, 100% { transform: rotate(8deg) scaleY(1); } 50% { transform: rotate(-78deg) scaleY(0.85); } }
+@keyframes k-flap-far { 0%, 100% { transform: rotate(-6deg) scaleY(0.6); opacity: .9; } 50% { transform: rotate(40deg) scaleY(1); opacity: .9; } }
+@keyframes k-hover { 0%, 100% { transform: translateY(-34px) rotate(-6deg); } 50% { transform: translateY(-44px) rotate(-3deg); } }
+@keyframes k-shadow-far { 0%, 100% { transform: scale(0.55); opacity: .6; } 50% { transform: scale(0.5); opacity: .5; } }
+@keyframes k-sleep-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.03, 1.05); } }
+@keyframes k-zzz { 0% { opacity: 0; transform: translate(0, 6px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(10px, -14px); } }
+@keyframes k-hop {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  15% { transform: translateY(3px) scale(1.06, 0.92); }
+  40% { transform: translateY(-26px) scale(0.96, 1.05); }
+  65% { transform: translateY(0) scale(1.05, 0.95); }
+  80% { transform: translateY(-6px) scale(1, 1); }
+}
+@keyframes k-flutter { 0%, 100% { transform: rotate(0); } 25%, 75% { transform: rotate(-40deg); } 50% { transform: rotate(6deg); } }
+@keyframes k-chirp { 0%, 100% { transform: rotate(0); } 30%, 60% { transform: rotate(14deg); } }
+
+/* idle: breathe, sway the tail, look around now and then */
+.kili-idle .k-all { animation: k-bob 3.2s ease-in-out infinite; }
+.kili-idle .k-body { animation: k-breathe 3.2s ease-in-out infinite; }
+.kili-idle .k-tail { animation: k-sway 3.6s ease-in-out infinite; }
+.kili-idle .k-head { animation: k-look 9s ease-in-out infinite; }
+.kili-idle .k-pupil { animation: k-peek 9s ease-in-out infinite; }
+.kili-look .k-head { animation: k-look 2.4s ease-in-out infinite; }
+.kili-look .k-body { animation: k-breathe 3.2s ease-in-out infinite; }
+
+/* walk: little steps, tail swings, head nods */
+.kili-walk .k-all { animation: k-step 0.56s ease-in-out infinite; }
+.kili-walk .k-leg-l { animation: k-leg-a 0.56s ease-in-out infinite; }
+.kili-walk .k-leg-r { animation: k-leg-b 0.56s ease-in-out infinite; }
+.kili-walk .k-tail { animation: k-sway 0.56s ease-in-out infinite; }
+
+/* peck at the grains */
+.kili-peck .k-head { animation: k-peck 1.3s ease-in-out infinite; }
+.kili-peck .k-all { animation: k-lean 1.3s ease-in-out infinite; }
+.kili-peck .k-tail { animation: k-sway 1.3s ease-in-out infinite; }
+
+/* fly: both wings beat, legs tuck, the shadow shrinks below */
+.kili-fly .k-all { animation: k-hover 0.9s ease-in-out infinite; }
+.kili-fly .k-wing { animation: k-flap 0.22s ease-in-out infinite; }
+.kili-fly .k-wing-far { animation: k-flap-far 0.22s ease-in-out infinite; }
+.kili-fly .k-leg { transform: scaleY(0.45) rotate(30deg); }
+.kili-fly .k-shadow { animation: k-shadow-far 0.9s ease-in-out infinite; }
+.kili-fly .k-tail { transform: rotate(10deg); }
+
+/* sleep: eyes shut, head tucked, slow breath, floating z */
+.kili-sleep .k-eye { opacity: 0; animation: none; }
+.kili-sleep .k-eye-shut { opacity: 1; }
+.kili-sleep .k-head { transform: rotate(16deg) translate(-4px, 8px); }
+.kili-sleep .k-body { animation: k-sleep-breathe 4.6s ease-in-out infinite; }
+.kili-sleep .k-zzz text { animation: k-zzz 3s ease-out infinite; }
+.kili-sleep .k-zzz text:nth-child(2) { animation-delay: 1s; }
+.kili-sleep .k-zzz text:nth-child(3) { animation-delay: 2s; }
+
+/* hop: a happy squash-and-stretch jump with a wing flutter and an open beak */
+.kili-hop .k-all { animation: k-hop 0.75s cubic-bezier(0.3, 0.7, 0.4, 1) 2; }
+.kili-hop .k-wing { animation: k-flutter 0.375s ease-in-out 4; }
+.kili-hop .k-jaw { animation: k-chirp 0.375s ease-in-out 4; }
+
+/* Phase 9: the living courtyard */
+.live-kili { transition-property: left; transition-timing-function: linear; }
+.live-kili .flip { transition: transform 0.25s ease; }
+@keyframes heart-up { 0% { opacity: 0; transform: translate(-50%, 0) scale(0.6); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -70px) scale(1.2); } }
+.heart-up { animation: heart-up 1.1s ease-out forwards; }
+@keyframes grain-fly {
+  0% { opacity: 1; transform: translate(0, 0) scale(1); }
+  100% { opacity: 1; transform: translate(var(--gx), var(--gy)) scale(0.6); }
+}
+.grain-fly { animation: grain-fly 0.7s cubic-bezier(0.5, -0.4, 0.6, 1) forwards; }
+@keyframes peck-seed { 0%, 70% { opacity: 1; } 100% { opacity: 0; transform: scale(0.3); } }
+.peck-seed { animation: peck-seed 2.6s ease-in forwards; }
+
+/* Phase 9: the egg breaks open */
+.egg * { transform-box: view-box; }
+@keyframes egg-top-fly {
+  0% { transform: translate(0, 0) rotate(0); opacity: 1; }
+  100% { transform: translate(-40px, -150px) rotate(-55deg); opacity: 0; }
+}
+@keyframes egg-bottom-fade { 0%, 55% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(18px); } }
+@keyframes egg-shard {
+  0% { transform: translate(0, 0) rotate(0); opacity: 1; }
+  100% { transform: translate(var(--sx), var(--sy)) rotate(var(--sr)); opacity: 0; }
+}
+.egg-top-fly { transform-origin: 100px 100px; animation: egg-top-fly 0.9s cubic-bezier(0.2, 0.6, 0.3, 1) forwards; }
+.egg-bottom-fade { transform-origin: 100px 150px; animation: egg-bottom-fade 1.6s ease-in forwards; }
+.egg-shard { transform-origin: 104px 104px; animation: egg-shard 0.8s ease-out forwards; }
+@keyframes egg-jolt {
+  0%, 100% { transform: rotate(0) translateY(0); }
+  15% { transform: rotate(-9deg) translateY(-3px); }
+  35% { transform: rotate(8deg); }
+  55% { transform: rotate(-5deg); }
+  75% { transform: rotate(3deg); }
+}
+.egg-jolt { animation: egg-jolt 0.5s ease-in-out; transform-origin: 50% 90%; }
+@keyframes light-burst { 0% { transform: translate(-50%, -50%) scale(0.2); opacity: 0.95; } 100% { transform: translate(-50%, -50%) scale(2.6); opacity: 0; } }
+.light-burst { animation: light-burst 0.9s ease-out forwards; }
+@keyframes feather-fall {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0); }
+  10% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--fx), 140px) rotate(var(--fr)); }
+}
+.feather { animation: feather-fall 2.4s ease-in forwards; }
+@keyframes chick-rise {
+  0% { opacity: 0; transform: translateY(40px) scale(0.6); }
+  50% { opacity: 1; transform: translateY(-14px) scale(1.06, 0.96); }
+  75% { transform: translateY(4px) scale(0.98, 1.03); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.chick-rise { animation: chick-rise 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.1) both; }

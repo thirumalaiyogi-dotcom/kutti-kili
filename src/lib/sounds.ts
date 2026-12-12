@@ -8,7 +8,7 @@ export type SoundKey = "rain" | "sea" | "bell" | "night";
 export const SOUNDS: SoundKey[] = ["rain", "sea", "bell", "night"];
 
 let ctx: AudioContext | null = null;
-function audio(): AudioContext {
+export function audio(): AudioContext {
   if (!ctx) ctx = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
   if (ctx.state === "suspended") void ctx.resume();
   return ctx;
