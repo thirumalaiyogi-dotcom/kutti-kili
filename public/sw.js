@@ -1,7 +1,7 @@
 // Kutti Kili service worker: app shell cache so the app opens offline.
-const CACHE = "kili-shell-v2";
+const CACHE = "kili-shell-v3";
 const REMIND = "kili-reminders";
-const SHELL = ["/", "/onboarding", "/today", "/signin", "/manifest.webmanifest", "/icons/icon-192.png"];
+const SHELL = ["/", "/onboarding", "/today", "/help", "/calm", "/calm/breathe", "/calm/ground", "/settings", "/privacy", "/manifest.webmanifest", "/icons/icon-192.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

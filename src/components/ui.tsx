@@ -4,7 +4,7 @@ export function PrimaryButton({ className = "", ...props }: ButtonHTMLAttributes
   return (
     <button
       {...props}
-      className={`flex min-h-14 w-full items-center justify-center rounded-full bg-leaf px-6 text-lg font-semibold text-leaf-ink shadow-[0_6px_18px_-8px_rgba(47,138,77,0.7)] transition active:scale-[0.98] disabled:opacity-40 disabled:shadow-none ${className}`}
+      className={`flex min-h-14 w-full items-center justify-center rounded-full bg-leaf px-6 text-lg font-semibold text-leaf-ink shadow-[0_6px_18px_-8px_rgba(36,115,63,0.7)] transition active:scale-[0.98] disabled:opacity-40 disabled:shadow-none ${className}`}
     />
   );
 }

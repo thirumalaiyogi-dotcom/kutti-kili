@@ -202,7 +202,7 @@ export function Postcard({ placeKey, name, locked = false }: { placeKey: string;
       <div className={`relative ${locked ? "grayscale opacity-30" : ""}`}>
         <PlaceScene placeKey={placeKey} />
         {!locked ? (
-          <span className="absolute right-2 top-2 rounded-sm border-2 border-dashed border-[#d9473b]/70 bg-[#fffaf0] px-1.5 py-0.5 text-[10px] font-bold text-[#d9473b]">
+          <span className="absolute right-2 top-2 rounded-sm border-2 border-dashed border-[#b8342a]/70 bg-[#fffaf0] px-1.5 py-0.5 text-[10px] font-bold text-[#b8342a]">
             🦜 TN
           </span>
         ) : null}

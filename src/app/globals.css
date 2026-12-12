@@ -10,7 +10,7 @@
   --ink: #1d2a22;
   --ink-2: #55625a;
   --line: #e6dfcf;
-  --leaf: #2f8a4d;        /* primary action */
+  --leaf: #24733f;        /* primary action (5.8:1 on white, WCAG AA) */
   --leaf-ink: #ffffff;
   --leaf-soft: #e3f1e5;
   --turmeric: #e9a81f;

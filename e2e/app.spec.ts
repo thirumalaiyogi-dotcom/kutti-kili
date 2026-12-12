@@ -1,0 +1,95 @@
+import { test, expect, type Page } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import seed from "./seed.json" with { type: "json" };
+
+const ROUTES = [
+  "/today", "/album", "/shop", "/festivals", "/calm", "/calm/breathe", "/calm/ground", "/calm/sleep",
+  "/calm/exam", "/calm/week", "/help", "/friends", "/friends/nest", "/share", "/settings", "/privacy", "/signin",
+];
+
+async function seeded(page: Page, lang: "ta" | "en" = "ta") {
+  await page.addInitScript((s) => {
+    if (!localStorage.getItem("kutti-kili:v1")) localStorage.setItem("kutti-kili:v1", JSON.stringify(s));
+  }, { ...seed, lang });
+}
+
+function watchErrors(page: Page) {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => {
+    if (m.type() === "error" && !/status of 503/.test(m.text())) errors.push(m.text());
+  });
+  return errors;
+}
+
+test("a new visitor lands on onboarding with the welcome screen", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/");
+  await page.waitForURL("**/onboarding");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByText("English", { exact: true })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("helplines are always one tap away", async ({ page }) => {
+  await page.goto("/help");
+  await expect(page.locator('a[href="tel:14416"]')).toBeVisible();
+  await expect(page.locator('a[href$="tel:112"]')).toBeVisible();
+});
+
+test("every page loads cleanly at 320px with no sideways scroll", async ({ page }) => {
+  await seeded(page);
+  await page.setViewportSize({ width: 320, height: 720 });
+  const errors = watchErrors(page);
+  for (const r of ROUTES) {
+    await page.goto(r);
+    await expect(page.locator("main").first()).toBeVisible();
+    const extra = await page.evaluate(() => Math.max(document.documentElement.scrollWidth, window.innerWidth) - 320);
+    expect(extra, `${r} overflows`).toBeLessThanOrEqual(0);
+  }
+  expect(errors).toEqual([]);
+});
+
+for (const lang of ["ta", "en"] as const) {
+  test(`no accessibility violations (${lang})`, async ({ page }) => {
+    await seeded(page, lang);
+    for (const r of [...ROUTES, "/onboarding"]) {
+      await page.goto(r);
+      await page.waitForTimeout(400);
+      const res = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+      expect(res.violations.map((v) => `${r}: ${v.id}`)).toEqual([]);
+    }
+  });
+}
+
+test("a reminder tap opens the right sheet", async ({ page }) => {
+  await seeded(page);
+  await page.goto("/today?from=reminder&slot=evening");
+  await expect(page.locator("dialog[open]")).toBeVisible();
+  await expect(page).toHaveURL(/\/today$/);
+});
+
+test("locked extras lead to the ₹99 card", async ({ page }) => {
+  await seeded(page, "en");
+  await page.goto("/calm/sleep");
+  await page.getByRole("button", { name: /Sea waves/ }).click();
+  await page.waitForURL("**/settings#premium");
+  await expect(page.getByRole("button", { name: "Pay ₹99 with UPI" })).toBeVisible();
+  await page.getByRole("button", { name: "Pay ₹99 with UPI" }).click();
+  await expect(page.getByRole("status")).toContainText("Payments aren't ready yet");
+});
+
+test("delete everything really clears the phone", async ({ page }) => {
+  await seeded(page, "en");
+  await page.goto("/settings");
+  await page.getByRole("button", { name: "🗑️ Delete everything" }).click();
+  await page.getByRole("button", { name: "Yes, delete" }).click();
+  await page.waitForURL("**/onboarding");
+  expect(await page.evaluate(() => localStorage.getItem("kutti-kili:v1"))).toBeNull();
+});
+
+test("unknown pages show Kili's friendly 404", async ({ page }) => {
+  const res = await page.goto("/no-such-page");
+  expect(res?.status()).toBe(404);
+  await expect(page.getByRole("link", { name: /முகப்புக்குச் செல்|Go home/ })).toBeVisible();
+});
