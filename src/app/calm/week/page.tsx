@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { todayKey } from "@/lib/store";
 import { useT } from "@/lib/useT";
 import { weekInsight } from "@/lib/calm";
@@ -79,6 +80,10 @@ export default function Week() {
         {w.thanksLift !== null ? <p>{w.thanksLift > 0 ? t.thanksUp : t.thanksSame}</p> : null}
         <p className="font-medium text-leaf">{t.kindWeek}</p>
       </section>
+
+      <Link href="/share?k=week" className="mt-4 flex min-h-12 items-center justify-center rounded-full bg-leaf-soft font-semibold text-ink">
+        {t.shareWeekLink}
+      </Link>
 
       <div className="mt-4 flex justify-between gap-2">
         <button type="button" onClick={() => setBack(back + 1)} className="min-h-11 rounded-full px-3 text-base font-medium text-ink-2">

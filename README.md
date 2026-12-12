@@ -231,6 +231,21 @@ the person who was asked can accept a friend request. `supabase/tests/rls_friend
 friends see only "here today", nest members see goal counts, strangers see nothing, and moods never leave.
 Run all database checks with `npm run test:db`.
 
+## Phase 6: sharing ✅
+
+- **Share page** (`/share`, from "📤 என் நாளைப் பகிர்" on Today and "📤 இந்த வாரத்தைப் பகிர்" on the week page):
+  three 1080×1920 cards for WhatsApp status, with a live preview.
+  - **Day**: goals done out of planned, the list of finished goals, calm and study blocks, thanks.
+  - **Week**: days showed up, goals per day as bars, totals.
+  - **Month**: a Monday-first calendar with the days you showed up, goals, thanks and postcards.
+- Kili's headline is always kind ("இன்று ஓய்வு நாள். அதுவும் சரிதான்" on a quiet day). Cards count what was
+  done and never point at what was missed.
+- Privacy: name on/off, moods only if you switch them on, and notes or thanks text never go on a card.
+- On Android the share button opens the share sheet (choose WhatsApp → My status). Elsewhere it saves the image.
+- The Thirukkural card now uses the same drawing helpers (`src/lib/cardCanvas.ts`).
+
+Logic in `src/lib/report.ts` (tested in `tests/report.test.ts`), drawing in `src/lib/cards.ts`.
+
 ## Roadmap
 
-6 sharing · 7 notifications and ₹99 unlock · 8 world-class polish.
+7 notifications and ₹99 unlock · 8 world-class polish.

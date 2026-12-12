@@ -388,9 +388,14 @@ export default function Today() {
         <div className="mt-3">
           <KuralCard t={t} lang={lang} kural={kural} />
         </div>
-        <Link href="/festivals" className="mt-3 flex min-h-12 items-center justify-center rounded-full border-2 border-line font-medium text-ink-2">
-          {t.festivalsLink}
-        </Link>
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <Link href="/share" className="flex min-h-12 items-center justify-center rounded-full bg-leaf-soft px-3 text-center font-semibold text-ink">
+            {t.shareLink}
+          </Link>
+          <Link href="/festivals" className="flex min-h-12 items-center justify-center rounded-full border-2 border-line px-3 text-center font-medium text-ink-2">
+            {t.festivalsLink}
+          </Link>
+        </div>
 
         {/* testing helpers (removed before launch) */}
         <details className="mt-6 text-sm text-ink-2">
