@@ -6,12 +6,16 @@ import { useT } from "@/lib/useT";
 import { mmss } from "@/lib/calm";
 import { SOUNDS, playSound, type Player, type SoundKey } from "@/lib/sounds";
 import { CalmHeader } from "@/components/CalmHeader";
+import { useRouter } from "next/navigation";
+import { soundOpen } from "@/lib/premium";
+import { LockTag, UNLOCK_HREF } from "@/components/Lock";
 
 const TIMERS = [15, 30, 60];
 const clock = () => Date.now();
 
 export default function Sleep() {
   const { t, state } = useT();
+  const router = useRouter();
   const [playing, setPlaying] = useState<SoundKey | null>(null);
   const [mins, setMins] = useState(30);
   const [volume, setVolume] = useState(0.7);
@@ -67,19 +71,21 @@ export default function Sleep() {
       <ul className="mt-5 grid grid-cols-2 gap-3">
         {SOUNDS.map((k) => {
           const on = playing === k;
+          const open = soundOpen(state, k);
           return (
             <li key={k}>
               <button
                 type="button"
-                aria-pressed={on}
-                onClick={() => toggle(k)}
+                aria-pressed={open ? on : undefined}
+                aria-label={open ? undefined : `${t.sounds[k]}: ${t.unlockHint}`}
+                onClick={() => (open ? toggle(k) : router.push(UNLOCK_HREF))}
                 className={`flex min-h-32 w-full flex-col items-center justify-center gap-2 rounded-card border-2 transition active:scale-[0.98] ${
                   on ? "border-leaf bg-leaf-soft" : "border-line bg-surface"
                 }`}
               >
                 <span className={`text-4xl ${on ? "kili-bob" : ""}`} aria-hidden="true">{t.soundEmoji[k]}</span>
                 <span className="text-base font-bold text-ink">{t.sounds[k]}</span>
-                <span className="text-xs font-medium text-ink-2" aria-hidden="true">{on ? "❚❚" : "▶"}</span>
+                {open ? <span className="text-xs font-medium text-ink-2" aria-hidden="true">{on ? "❚❚" : "▶"}</span> : <LockTag label={t.locked} />}
               </button>
             </li>
           );

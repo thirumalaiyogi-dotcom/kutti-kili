@@ -7,6 +7,9 @@ import { mmss, nextBlock, pause, resume, startFocus, timeLeft, upcomingExams } f
 import { chime } from "@/lib/sounds";
 import { Kili, type Wear } from "@/components/Kili";
 import { CalmHeader } from "@/components/CalmHeader";
+import { useRouter } from "next/navigation";
+import { presetOpen } from "@/lib/premium";
+import { LockTag, UNLOCK_HREF } from "@/components/Lock";
 import { PrimaryButton, GhostButton } from "@/components/ui";
 
 const PRESETS: [number, number][] = [
@@ -16,6 +19,7 @@ const PRESETS: [number, number][] = [
 
 export default function Exam() {
   const { t, state } = useT();
+  const router = useRouter();
   const [now, setNow] = useState(0);
   const [name, setName] = useState("");
   const [date, setDate] = useState("");
@@ -102,10 +106,10 @@ export default function Exam() {
                   type="button"
                   role="radio"
                   aria-checked={preset === i}
-                  onClick={() => setPreset(i)}
+                  onClick={() => (presetOpen(state, i) ? setPreset(i) : router.push(UNLOCK_HREF))}
                   className={`min-h-12 rounded-2xl border-2 text-base font-medium ${preset === i ? "border-leaf bg-leaf-soft text-ink" : "border-line bg-surface text-ink-2"}`}
                 >
-                  {f} + {b}
+                  {f} + {b}{presetOpen(state, i) ? null : <> <LockTag label={t.locked} /></>}
                 </button>
               ))}
             </div>

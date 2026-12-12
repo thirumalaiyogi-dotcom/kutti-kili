@@ -3,6 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { logCalm, setState, todayKey } from "@/lib/store";
 import { useT } from "@/lib/useT";
+import { useRouter } from "next/navigation";
+import { patternOpen } from "@/lib/premium";
+import { LockTag, UNLOCK_HREF } from "@/components/Lock";
 import { PATTERNS, breathAt, cyclesFor, cycleLength, type BreathPattern, type BreathPhase } from "@/lib/calm";
 import { chime, speak, stopSpeaking, tamilVoice } from "@/lib/sounds";
 import { Kili, type Wear } from "@/components/Kili";
@@ -13,6 +16,7 @@ const MINUTES = [1, 3, 5];
 
 export default function Breathe() {
   const { t, lang, state } = useT();
+  const router = useRouter();
   const [pattern, setPattern] = useState<BreathPattern>(PATTERNS[0]);
   const [minutes, setMinutes] = useState(1);
   const [run, setRun] = useState<"ready" | "running" | "done">("ready");
@@ -119,11 +123,11 @@ export default function Breathe() {
                 type="button"
                 role="radio"
                 aria-checked={pattern.key === p.key}
-                onClick={() => setPattern(p)}
+                onClick={() => (patternOpen(state, p.key) ? setPattern(p) : router.push(UNLOCK_HREF))}
                 className={`flex min-h-14 flex-col items-center justify-center rounded-2xl border-2 px-1 leading-tight ${pattern.key === p.key ? "border-leaf bg-leaf-soft text-ink" : "border-line bg-surface text-ink-2"}`}
               >
                 <span className="text-[0.95rem] font-semibold">{t.patterns[p.key as keyof typeof t.patterns]}</span>
-                <span className="text-xs tabular-nums text-ink-2">{p.in}-{p.hold}-{p.out}</span>
+                {patternOpen(state, p.key) ? <span className="text-xs tabular-nums text-ink-2">{p.in}-{p.hold}-{p.out}</span> : <LockTag label={t.locked} />}
               </button>
             ))}
           </div>
