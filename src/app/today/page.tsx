@@ -12,6 +12,8 @@ import {
   daysAway, finishJourney, isDone, saveCheckIn, saveThanks, settleJourney, stageFor, toggleGoal,
 } from "@/lib/loop";
 import { Kili } from "@/components/Kili";
+import { LiveKili } from "@/components/LiveKili";
+import { play } from "@/lib/sfx";
 import { KolamBackdrop } from "@/components/Kolam";
 import { GrainBowl } from "@/components/GrainBowl";
 import { PlaceScene } from "@/components/Postcard";
@@ -27,6 +29,10 @@ import { CourtyardItems, FestivalDecor } from "@/components/Courtyard";
 import type { Wear } from "@/components/Kili";
 
 type Row = { id: string; emoji: string; title: string; time: string | null; custom: boolean };
+
+// Clock and dice live outside the component so the purity lint knows they only run in handlers.
+const clock = () => Date.now();
+const pick = (n: number) => Math.floor(Math.random() * n);
 
 const STAGE_SCALE = { chick: 0.78, young: 0.88, grown: 1, wise: 1.05 } as const;
 
@@ -50,6 +56,9 @@ export default function Today() {
   const [line, setLine] = useState<string | null>(null);
   const [flying, setFlying] = useState(false);
   const [bowlKey, setBowlKey] = useState(0);
+  const [cheer, setCheer] = useState(0);
+  const [seeds, setSeeds] = useState<{ id: number; x: number; y: number; gx: number; gy: number }[]>([]);
+  const bowlRef = useRef<HTMLDivElement>(null);
   const [answer, setAnswer] = useState("");
   const lineTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [hour, setHour] = useState(9);
@@ -170,12 +179,28 @@ export default function Today() {
     return false;
   };
 
-  const tick = (id: string) => {
+  /** A grain flies from where you tapped into Kili's bowl. */
+  const flyGrain = (from: { x: number; y: number }) => {
+    const b = bowlRef.current?.getBoundingClientRect();
+    if (!b) return;
+    const id = clock();
+    const gx = b.left + 28 - from.x;
+    const gy = b.top + 18 - from.y;
+    setSeeds((list) => [...list.slice(-5), { id, x: from.x, y: from.y, gx, gy }]);
+    setTimeout(() => {
+      play("grain");
+      setSeeds((list) => list.filter((g) => g.id !== id));
+    }, 700);
+  };
+
+  const tick = (id: string, at?: { x: number; y: number }) => {
     const wasDone = isDone(state, id, today);
     const r = toggleGoal(state, id, today);
     setState(r.state);
     if (wasDone) return;
     buzz(20);
+    if (at) flyGrain(at);
+    setCheer((c) => c + 1);
     if (!afterGrain(state, r.state)) {
       const remaining = rows.filter((x) => x.id !== id && !isDone(state, x.id, today)).length;
       say(remaining === 0 ? t.lineAllDone : t.lineCheers[(doneCount + state.daysShownUp) % t.lineCheers.length]);
@@ -230,14 +255,16 @@ export default function Today() {
               <p className="text-sm font-medium">{t.flyingCaption(kiliName, placeName)}</p>
             </div>
           ) : (
-            <div className={flying ? "fly-away" : ""} style={{ transformOrigin: "50% 100%" }}>
-              <Kili
+            <div className={`w-full ${flying ? "fly-away" : ""}`} style={{ transformOrigin: "50% 100%" }}>
+              <LiveKili
                 size={Math.round(150 * STAGE_SCALE[stage])}
-                mode={line && !flying ? "happy" : "idle"}
                 title={kiliName}
-                key={line ?? "idle"}
+                tapLabel={`${kiliName}: ${t.tapKili}`}
                 wear={state.wearing as Wear}
                 festival={festival?.kili ?? null}
+                cheer={cheer}
+                flying={flying}
+                onTap={() => say(t.kiliTap[pick(t.kiliTap.length)])}
               />
             </div>
           )}
@@ -247,7 +274,7 @@ export default function Today() {
         </p>
         <p className="relative text-center text-xs text-ink-2">{t.shownUp(state.daysShownUp)}</p>
         <div className="relative mt-3 flex justify-center">
-          <div key={bowlKey} className={`rounded-card bg-surface px-4 py-2 shadow-sm ${bowlKey ? "grain-pop" : ""}`}>
+          <div ref={bowlRef} key={bowlKey} className={`rounded-card bg-surface px-4 py-2 shadow-sm ${bowlKey ? "grain-pop" : ""}`}>
             <GrainBowl grains={state.grains} size={state.bowlSize} label={t.bowl} />
           </div>
         </div>
@@ -343,7 +370,7 @@ export default function Today() {
                 <button
                   type="button"
                   aria-pressed={on}
-                  onClick={() => tick(r.id)}
+                  onClick={(e) => tick(r.id, { x: e.clientX || e.currentTarget.getBoundingClientRect().left + 24, y: e.clientY || e.currentTarget.getBoundingClientRect().top + 24 })}
                   className={`flex min-h-16 flex-1 items-center gap-3 rounded-card border-2 px-4 text-left transition active:scale-[0.99] ${
                     on ? "border-leaf bg-leaf-soft" : "border-line bg-surface"
                   }`}
@@ -425,6 +452,15 @@ export default function Today() {
 
       </div>
 
+      {seeds.map((g) => (
+        <span
+          key={g.id}
+          aria-hidden="true"
+          className="grain-fly pointer-events-none fixed z-50 h-3 w-4 rounded-full bg-turmeric shadow"
+          style={{ left: g.x - 8, top: g.y - 6, ["--gx" as string]: `${g.gx}px`, ["--gy" as string]: `${g.gy}px` }}
+        />
+      ))}
+
       {sheet === "checkin" ? (
         <CheckInSheet
           t={t}
@@ -436,6 +472,7 @@ export default function Today() {
             const after = saveCheckIn(state, today, c);
             setState(after);
             setSheet(null);
+            setCheer((c) => c + 1);
             if (!afterGrain(before, after) && !checkin) say(t.lineCheers[1]);
           }}
         />
@@ -451,6 +488,7 @@ export default function Today() {
             const after = saveThanks(state, today, text);
             setState(after);
             setSheet(null);
+            setCheer((c) => c + 1);
             if (!afterGrain(before, after) && thanks === undefined) say(t.lineCheers[2]);
           }}
         />

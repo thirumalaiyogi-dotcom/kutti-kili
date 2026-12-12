@@ -27,7 +27,7 @@ export const strings = {
 
     eggTitle: "உங்களுக்காக ஒரு முட்டை",
     eggBody: "மெதுவாகத் தட்டுங்கள்.",
-    eggTap: "தட்டுங்கள்",
+    eggTap: "முட்டையை 3 முறை தட்டுங்கள்",
     hatchedTitle: "வணக்கம்! நான் வந்துட்டேன்.",
     hatchedBody: "எனக்கு ஒரு பெயர் வையுங்களேன்?",
     kiliNameLabel: "கிளியின் பெயர்",
@@ -433,6 +433,10 @@ export const strings = {
     errorTitle: "அச்சோ, ஏதோ தவறு நடந்துவிட்டது",
     errorBody: "உங்கள் தகவல் பாதுகாப்பாக இருக்கு. மீண்டும் முயற்சி செய்யுங்கள்.",
     tryAgain: "மீண்டும் முயற்சி",
+    // Phase 9
+    tapKili: "தொட்டுப் பேசு",
+    kiliTap: ["கீச் கீச்! 💚", "என்னைத் தொட்டீங்களா? கூச்சமா இருக்கு 😊", "நீங்க வந்தா எனக்கு சந்தோஷம்!", "ஒரு தானியம் கிடைக்குமா? 🌾", "இன்று நாம சேர்ந்து கலக்கலாம்!"],
+    setSfx: "கிளியின் ஒலிகள் (கீச், தானியம்)",
   },
   en: {
     appName: "Kutti Kili",
@@ -460,7 +464,7 @@ export const strings = {
 
     eggTitle: "An egg, just for you",
     eggBody: "Give it a gentle tap.",
-    eggTap: "Tap",
+    eggTap: "Tap the egg 3 times",
     hatchedTitle: "Hello! I'm here.",
     hatchedBody: "Will you give me a name?",
     kiliNameLabel: "Your parrot's name",
@@ -866,6 +870,10 @@ export const strings = {
     errorTitle: "Oops, something went wrong",
     errorBody: "Your data is safe. Please try again.",
     tryAgain: "Try again",
+    // Phase 9
+    tapKili: "tap to talk",
+    kiliTap: ["Chirp chirp! 💚", "That tickles! 😊", "I'm so happy you're here!", "Got a grain for me? 🌾", "Let's rock today together!"],
+    setSfx: "Kili's sounds (chirps, grains)",
   },
 } as const;
 
