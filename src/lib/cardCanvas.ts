@@ -47,7 +47,25 @@ export async function drawKili(g: CanvasRenderingContext2D, x: number, y: number
   if (!live) return;
   // A still pose for the card: drop the parts that only show while flying or sleeping.
   const svg = live.cloneNode(true) as SVGSVGElement;
-  svg.querySelectorAll(".k-wing-far, .k-eye-shut, .k-zzz").forEach((n) => n.remove());
+  svg.querySelectorAll(".k-wing-far, .k-wing-open, .k-eye-shut, .k-zzz").forEach((n) => n.remove());
+  // Kili's parts are paintings: put them inside the SVG so the canvas can draw them.
+  await Promise.all(
+    [...svg.querySelectorAll("image")].map(async (im) => {
+      const href = im.getAttribute("href");
+      if (!href || href.startsWith("data:")) return;
+      try {
+        const blob = await (await fetch(href)).blob();
+        const data = await new Promise<string>((res) => {
+          const r = new FileReader();
+          r.onload = () => res(String(r.result));
+          r.readAsDataURL(blob);
+        });
+        im.setAttribute("href", data);
+      } catch {
+        /* drawn without that part */
+      }
+    }),
+  );
   const css = getComputedStyle(document.documentElement);
   const markup = svg.outerHTML
     .replace(/var\((--[\w-]+)\)/g, (_, v) => css.getPropertyValue(v).trim() || "#000")

@@ -201,19 +201,20 @@ dialog.sheet[open] { animation: sheet-up 0.28s cubic-bezier(0.2, 0.9, 0.3, 1) bo
 /* ------------------------------------------------------------------ */
 .kili * { transform-box: view-box; }
 .kili .k-all { transform-origin: 100px 196px; }
-.kili .k-body { transform-origin: 100px 186px; }
-.kili .k-head { transform-origin: 108px 104px; }
-.kili .k-wing { transform-origin: 74px 106px; }
-.kili .k-wing-far { transform-origin: 116px 106px; opacity: 0; }
-.kili .k-tail { transform-origin: 96px 166px; }
-.kili .k-leg-l { transform-origin: 88px 180px; }
-.kili .k-leg-r { transform-origin: 114px 180px; }
-.kili .k-eye { transform-origin: 118px 92px; animation: kili-blink 4.5s infinite; }
+.kili .k-body { transform-origin: 101px 192px; }
+.kili .k-head { transform-origin: 112px 112px; }
+.kili .k-wing { transform-origin: 98px 114px; }
+.kili .k-wing-far { transform-origin: 112px 104px; opacity: 0; }
+.kili .k-tail { transform-origin: 80px 152px; }
+.kili .k-leg-l { transform-origin: 85px 186px; }
+.kili .k-leg-r { transform-origin: 109px 186px; }
+.kili .k-eye { transform-origin: 112px 72px; }
 .kili .k-pupil { transform-origin: 118px 92px; }
-.kili .k-eye-shut { opacity: 0; }
+.kili .k-eye-shut { opacity: 0; animation: k-blink 4.5s infinite; }
+.kili .k-wing-open { opacity: 0; }
 .kili .k-shadow { transform-origin: 100px 206px; }
 .kili .k-jaw { transform-origin: 134px 106px; }
-.kili-still .k-eye { animation: none; }
+.kili-still .k-eye-shut { animation: none; }
 
 @keyframes k-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.02, 1.035); } }
 @keyframes k-sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(4deg); } }
@@ -274,15 +275,17 @@ dialog.sheet[open] { animation: sheet-up 0.28s cubic-bezier(0.2, 0.9, 0.3, 1) bo
 
 /* fly: both wings beat, legs tuck, the shadow shrinks below */
 .kili-fly .k-all { animation: k-hover 0.9s ease-in-out infinite; }
-.kili-fly .k-wing { animation: k-flap 0.22s ease-in-out infinite; }
-.kili-fly .k-wing-far { animation: k-flap-far 0.22s ease-in-out infinite; }
+.kili-fly .k-wing { animation: k-flap2 0.26s ease-in-out infinite; }
+.kili-fly .k-wing-folded { opacity: 0; }
+.kili-fly .k-wing-open { opacity: 1; }
+.kili-fly .k-wing-far { opacity: 1; animation: k-flap2-far 0.26s ease-in-out infinite; }
 .kili-fly .k-leg { transform: scaleY(0.45) rotate(30deg); }
 .kili-fly .k-shadow { animation: k-shadow-far 0.9s ease-in-out infinite; }
 .kili-fly .k-tail { transform: rotate(10deg); }
 
 /* sleep: eyes shut, head tucked, slow breath, floating z */
-.kili-sleep .k-eye { opacity: 0; animation: none; }
-.kili-sleep .k-eye-shut { opacity: 1; }
+.kili-sleep .k-eye { opacity: 0; }
+.kili-sleep .k-eye-shut { opacity: 1; animation: none; }
 .kili-sleep .k-head { transform: rotate(16deg) translate(-4px, 8px); }
 .kili-sleep .k-body { animation: k-sleep-breathe 4.6s ease-in-out infinite; }
 .kili-sleep .k-zzz text { animation: k-zzz 3s ease-out infinite; }
@@ -291,7 +294,7 @@ dialog.sheet[open] { animation: sheet-up 0.28s cubic-bezier(0.2, 0.9, 0.3, 1) bo
 
 /* hop: a happy squash-and-stretch jump with a wing flutter and an open beak */
 .kili-hop .k-all { animation: k-hop 0.75s cubic-bezier(0.3, 0.7, 0.4, 1) 2; }
-.kili-hop .k-wing { animation: k-flutter 0.375s ease-in-out 4; }
+.kili-hop .k-wing { animation: k-flutter2 0.375s ease-in-out 4; }
 .kili-hop .k-jaw { animation: k-chirp 0.375s ease-in-out 4; }
 
 /* Phase 9: the living courtyard */
@@ -346,62 +349,55 @@ dialog.sheet[open] { animation: sheet-up 0.28s cubic-bezier(0.2, 0.9, 0.3, 1) bo
 .chick-rise { animation: chick-rise 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.1) both; }
 
 /* ------------------------------------------------------------------ */
-/* Phase 10: the village courtyard. Layers drift at their own depth.  */
+/* Phase 10-11: the painted village courtyard and its small life.      */
+/* Overlay motion is in the painting's own units (941 x 1672).          */
 /* ------------------------------------------------------------------ */
 .village { --sy: 0; }
 .village svg * { transform-box: view-box; }
-.village .v-far { transform: translateY(calc(var(--sy) * 0.42px)); }
-.village .v-mid { transform: translateY(calc(var(--sy) * 0.26px)); }
-.village .v-near { transform: translateY(calc(var(--sy) * 0.1px)); }
+.village .v-far { transform: translateY(calc(var(--sy) * 0.35px)); }
 
-@keyframes v-cloud { from { transform: translateX(-160px); } to { transform: translateX(460px); } }
 @keyframes v-birds {
-  0% { transform: translate(-60px, 150px); }
-  100% { transform: translate(460px, 90px); }
+  0% { transform: translate(-140px, 420px); }
+  100% { transform: translate(1080px, 300px); }
 }
-@keyframes v-crown { 0%, 100% { transform: rotate(-1.2deg); } 50% { transform: rotate(1.4deg); } }
-@keyframes v-grass { 0%, 100% { transform: skewX(0); } 50% { transform: skewX(-8deg); } }
-@keyframes v-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
-@keyframes v-jasmine { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.35); } }
-@keyframes v-flame { 0%, 100% { transform: scale(1, 1); } 30% { transform: scale(0.85, 1.15); } 60% { transform: scale(1.1, 0.9); } }
 @keyframes v-firefly {
   0%, 100% { opacity: 0; transform: translate(0, 0); }
   30% { opacity: 1; }
-  60% { opacity: 0.8; transform: translate(14px, -10px); }
-  80% { opacity: 0; transform: translate(22px, -4px); }
+  60% { opacity: 0.8; transform: translate(34px, -24px); }
+  80% { opacity: 0; transform: translate(52px, -10px); }
 }
 @keyframes v-leaf {
   0%, 62% { opacity: 0; transform: translate(0, 0) rotate(0); }
   64% { opacity: 1; }
-  80% { transform: translate(40px, 130px) rotate(200deg); }
-  96% { opacity: 1; transform: translate(70px, 250px) rotate(380deg); }
-  100% { opacity: 0; transform: translate(72px, 252px) rotate(380deg); }
+  80% { transform: translate(90px, 420px) rotate(200deg); }
+  96% { opacity: 1; transform: translate(160px, 820px) rotate(380deg); }
+  100% { opacity: 0; transform: translate(164px, 826px) rotate(380deg); }
 }
 @keyframes v-butterfly {
-  0% { transform: translate(-30px, 420px); }
-  20% { transform: translate(90px, 360px); }
-  40% { transform: translate(180px, 410px); }
-  55% { transform: translate(250px, 340px); }
-  70% { transform: translate(258px, 330px); }
-  85% { transform: translate(330px, 390px); }
-  100% { transform: translate(440px, 330px); }
+  0% { transform: translate(-70px, 1180px); }
+  20% { transform: translate(210px, 1040px); }
+  40% { transform: translate(420px, 1150px); }
+  55% { transform: translate(600px, 980px); }
+  70% { transform: translate(620px, 960px); }
+  85% { transform: translate(780px, 1100px); }
+  100% { transform: translate(1040px, 940px); }
 }
 @keyframes v-wings { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(0.25); } }
 
-.village .v-cloud-a { animation: v-cloud 95s linear infinite; animation-delay: -40s; }
-.village .v-cloud-b { animation: v-cloud 130s linear infinite; animation-delay: -95s; }
-.village .v-birds { animation: v-birds 38s linear infinite; animation-delay: -10s; }
-.village .v-crown { transform-origin: 88px 300px; animation: v-crown 6s ease-in-out infinite; }
-.village .v-grass { transform-origin: 50% 100%; transform-box: fill-box; animation: v-grass 3.6s ease-in-out infinite; }
-.village .v-star { animation: v-twinkle 3.4s ease-in-out infinite; }
-.village .v-jasmine { transform-box: fill-box; transform-origin: center; animation: v-jasmine 4s ease-in-out infinite; }
-.village .v-flame { transform-box: fill-box; transform-origin: 50% 100%; animation: v-flame 0.9s ease-in-out infinite; }
+.village .v-birds { animation: v-birds 34s linear infinite; animation-delay: -8s; }
 .village .v-firefly { animation: v-firefly 5.5s ease-in-out infinite; }
 .village .v-leaf { transform-box: fill-box; transform-origin: center; animation: v-leaf 16s ease-in infinite; opacity: 0; }
+.village .v-leaf-2 { animation-duration: 21s; animation-delay: -7s; }
 .village .v-butterfly { animation: v-butterfly 24s ease-in-out infinite; animation-delay: -6s; }
 .village .v-wings { animation: v-wings 0.22s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
-  .village .v-far, .village .v-mid, .village .v-near { transform: none; }
+  .village .v-far { transform: none; }
   .village .v-leaf, .village .v-butterfly, .village .v-birds, .village .v-firefly { display: none; }
 }
+
+/* Phase 11: painted Kili. Blink = the closed-eye head shows for a moment. */
+@keyframes k-blink { 0%, 93%, 100% { opacity: 0; } 94.5%, 97% { opacity: 1; } }
+@keyframes k-flap2 { 0%, 100% { transform: rotate(-8deg) scaleY(1); } 50% { transform: rotate(38deg) scaleY(0.55); } }
+@keyframes k-flap2-far { 0%, 100% { transform: rotate(6deg) scaleY(1); } 50% { transform: rotate(-30deg) scaleY(0.5); } }
+@keyframes k-flutter2 { 0%, 100% { transform: rotate(0); } 25%, 75% { transform: rotate(34deg); } 50% { transform: rotate(-4deg); } }

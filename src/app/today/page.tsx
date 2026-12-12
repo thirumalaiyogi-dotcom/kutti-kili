@@ -215,9 +215,11 @@ export default function Today() {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col pb-28">
       {/* courtyard */}
-      <section className="relative flex h-[86dvh] max-h-[760px] min-h-[600px] flex-col overflow-hidden px-4 pb-[4.25rem] pt-[max(0.75rem,env(safe-area-inset-top))]">
+      <section className="relative h-[86dvh] max-h-[760px] min-h-[600px] overflow-hidden [container-type:size]">
         <VillageScene phase={skyPhase(hour)} />
         {festival ? <FestivalDecor decor={festival.decor} /> : null}
+        {/* Kili stands on the painted kolam: 22.9% of the painting's height up from its bottom edge */}
+        <div className="relative flex h-full flex-col px-4 pb-[calc(max(100cqh,177.7cqw)*0.229-34px)] pt-[max(0.75rem,env(safe-area-inset-top))]">
         <div className="relative flex items-center justify-between gap-2">
           <div className="min-w-0 rounded-2xl bg-surface/85 px-3.5 py-1.5 shadow-sm backdrop-blur-sm">
             <p className="text-sm font-medium text-ink-2">{t.today}</p>
@@ -252,7 +254,7 @@ export default function Today() {
           <span className="absolute -bottom-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 bg-surface" aria-hidden="true" />
         </div>
 
-        <div className="relative mt-1 flex h-[170px] items-end justify-center">
+        <div className="relative mt-1 flex h-[205px] items-end justify-center">
           {!away || flying ? <CourtyardItems wearing={state.wearing} /> : null}
           {away && !flying ? (
             <div className="flex flex-col items-center text-ink-2">
@@ -269,7 +271,7 @@ export default function Today() {
           ) : (
             <div className={`w-full ${flying ? "fly-away" : ""}`} style={{ transformOrigin: "50% 100%" }}>
               <LiveKili
-                size={Math.round(150 * STAGE_SCALE[stage])}
+                size={Math.round(185 * STAGE_SCALE[stage])}
                 title={kiliName}
                 tapLabel={`${kiliName}: ${t.tapKili}`}
                 wear={state.wearing as Wear}
@@ -280,6 +282,7 @@ export default function Today() {
               />
             </div>
           )}
+        </div>
         </div>
       </section>
 

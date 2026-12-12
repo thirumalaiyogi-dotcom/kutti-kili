@@ -1,6 +1,6 @@
 /**
- * Kutti Kili: an original, flat illustration of a small green parrot.
- * Pure SVG so it stays sharp and tiny (no image download).
+ * Kutti Kili: our own painted parakeet, cut into parts (head, body, wings, tail, legs)
+ * so each part can move. The paintings live in /public/kili.
  */
 import { itemByKey } from "@/lib/shop";
 
@@ -52,71 +52,50 @@ export function Kili({ size = 180, className = "", mode = "idle", action, title,
       <g className="k-all">
         {/* tail feathers */}
         <g className="k-tail">
-          <path d="M86 160 C72 188 60 204 44 214 C62 212 84 198 100 172 Z" fill="var(--kili-dark)" />
-          <path d="M96 166 C92 192 86 206 80 216 C94 208 106 192 110 172 Z" fill="var(--kili-mid)" />
+          <Part n="tail" x={62} y={150} w={34} h={62} rotate="rotate(50 79 152)" />
         </g>
 
         {/* legs (behind the body, so a step looks natural) */}
         <g className="k-leg k-leg-l">
-          <path d="M88 178 L88 186 M88 184 l-6 12 M88 184 l2 12" stroke="var(--kili-feet)" strokeWidth="4" strokeLinecap="round" />
+          <Part n="leg-l" x={70} y={184} w={30} h={21} />
         </g>
         <g className="k-leg k-leg-r">
-          <path d="M114 178 L114 186 M114 184 l-2 12 M114 184 l6 12" stroke="var(--kili-feet)" strokeWidth="4" strokeLinecap="round" />
+          <Part n="leg-r" x={94} y={184} w={30} h={21} />
         </g>
 
         {/* far wing, only seen in flight */}
-        <path
-          className="k-wing-far"
-          d="M112 100 C130 70 160 58 178 62 C166 80 146 100 122 112 Z"
-          fill="var(--kili-dark)"
-        />
-
-        <g className="k-body">
-          <path
-            d="M100 50 C140 50 160 84 158 122 C156 160 132 186 100 186 C66 186 44 160 44 124 C44 84 64 50 100 50 Z"
-            fill="var(--kili-body)"
-          />
-          {/* belly */}
-          <path
-            d="M112 104 C138 108 148 134 142 156 C136 174 120 182 106 180 C92 176 86 158 90 138 C94 118 100 104 112 104 Z"
-            fill="var(--kili-belly)"
-          />
-          {wear.body ? <BodyWear itemKey={wear.body} /> : null}
-          {neck ? <Garland itemKey={neck} /> : null}
+        <g className="k-wing-far">
+          <Part n="wing-far" x={70} y={30} w={100} h={78} />
         </g>
 
-        {/* near wing */}
+        <g className="k-body">
+          <Part n="body" x={50} y={100} w={102} h={94} />
+          <g transform="translate(2 16)">{wear.body ? <BodyWear itemKey={wear.body} /> : null}</g>
+        </g>
+
+        {/* near wing: folded at rest, spread open in flight */}
         <g className="k-wing">
-          <path
-            d="M60 108 C52 136 62 166 92 178 C84 156 82 132 90 110 C82 100 68 100 60 108 Z"
-            fill="var(--kili-dark)"
-          />
-          <path d="M66 120 C64 140 72 158 86 168" stroke="var(--kili-turmeric)" strokeWidth="3" strokeLinecap="round" fill="none" opacity=".9" />
+          <g className="k-wing-folded">
+            <Part n="wing" x={66} y={108} w={50} h={84} rotate="rotate(18 100 110)" />
+          </g>
+          <g className="k-wing-open">
+            <Part n="wing-open" x={22} y={40} w={100} h={96} />
+          </g>
         </g>
 
         <g className="k-head">
-          {/* soft light on the head */}
-          <ellipse cx="84" cy="76" rx="18" ry="11" fill="#fff" opacity=".12" transform="rotate(-25 84 76)" />
-          {/* head tuft */}
-          <path className="k-tuft" d="M96 54 C90 42 96 32 106 30 C104 40 108 46 114 52 Z" fill="var(--kili-mid)" />
-          {/* cheek */}
-          <ellipse className="k-cheek" cx="121" cy="111" rx="6.5" ry="4" fill="var(--kili-turmeric)" opacity=".6" />
-
-          {/* eye: open, and a closed one for sleep */}
           <g className="k-eye">
-            <circle cx="118" cy="92" r="10" fill="var(--kili-eyering)" />
-            <circle className="k-pupil" cx="118" cy="92" r="6.5" fill="#1B2420" />
-            <circle cx="120.5" cy="89.5" r="2.2" fill="#fff" />
+            <Part n="head" x={60} y={22} w={104} h={100} />
           </g>
-          <path className="k-eye-shut" d="M109 93 Q118 100 127 93" stroke="#1B2420" strokeWidth="3" strokeLinecap="round" fill="none" />
-
-          {/* beak: lower mandible, then the hooked upper one over it */}
-          <path className="k-jaw" d="M133 104 C140 103 146 107 147 113 C145 118 139 119 134 113 Z" fill="var(--kili-beak-dark)" />
-          <path d="M130 90 C144 83 160 90 161 105 C161 113 157 119 151 122 C152 114 148 106 140 104 C136 103 133 104 130 105 Z" fill="var(--kili-beak)" />
-
-          {wear.eyes === "glasses" ? <Glasses /> : null}
-          {wear.head === "pottu" ? <circle cx="128" cy="78" r="3.4" fill="var(--kumkum)" /> : null}
-          {festival === "flower" ? <Flower /> : null}
+          <g className="k-eye-shut">
+            <Part n="head-shut" x={60} y={22} w={104} h={100} />
+          </g>
+          {neck ? <g transform="translate(4 2)"><Garland itemKey={neck} /></g> : null}
+          <g transform="translate(14 -24)">
+            {wear.eyes === "glasses" ? <Glasses /> : null}
+            {wear.head === "pottu" ? <circle cx="128" cy="78" r="3.4" fill="var(--kumkum)" /> : null}
+            {festival === "flower" ? <Flower /> : null}
+          </g>
         </g>
       </g>
 
@@ -230,4 +209,9 @@ function Sugarcane() {
       <path d="M64 40 q-14 -14 -26 -10 M64 40 q4 -18 18 -22 M64 40 q16 -4 24 8" stroke="#3e9e5a" strokeWidth="4" fill="none" strokeLinecap="round" />
     </g>
   );
+}
+
+/** One painted part of Kili. */
+function Part({ n, x, y, w, h, rotate }: { n: string; x: number; y: number; w: number; h: number; rotate?: string }) {
+  return <image href={`/kili/${n}.webp`} x={x} y={y} width={w} height={h} transform={rotate} preserveAspectRatio="none" />;
 }

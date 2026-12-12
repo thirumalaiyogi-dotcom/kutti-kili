@@ -35,7 +35,7 @@ export function CheckInSheet({
               mood === m ? "bg-leaf-soft ring-2 ring-leaf" : "active:bg-surface-2"
             }`}
           >
-            <span className={mood === m ? "tick-pop" : ""}><MoodFace mood={m} size={44} /></span>
+            <span className={mood === m ? "tick-pop" : ""}><MoodFace mood={m} size={52} /></span>
             <span className="text-[0.72rem] font-medium leading-tight text-ink-2">{t.moods[m - 1]}</span>
           </button>
         ))}

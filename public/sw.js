@@ -1,5 +1,5 @@
 // Kutti Kili service worker: app shell cache so the app opens offline.
-const CACHE = "kili-shell-v3";
+const CACHE = "kili-shell-v4";
 const REMIND = "kili-reminders";
 const SHELL = ["/", "/onboarding", "/today", "/help", "/calm", "/calm/breathe", "/calm/ground", "/settings", "/privacy", "/manifest.webmanifest", "/icons/icon-192.png"];
 
@@ -33,7 +33,7 @@ self.addEventListener("fetch", (event) => {
   }
 
   // Static assets: cache first.
-  if (/\/_next\/static\/|\/icons\/|\.woff2$/.test(req.url)) {
+  if (/\/_next\/static\/|\/icons\/|\/kili\/|\/village\/|\.woff2$/.test(req.url)) {
     event.respondWith(
       caches.match(req).then(
         (hit) =>
