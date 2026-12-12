@@ -297,3 +297,11 @@ All 8 phases are done. Next, when you are ready: a Supabase project for real fri
 - `src/lib/sky.ts`: the hour picks dawn, day, dusk or night (sky colours, sun or moon and stars, lit window and lamp, fireflies).
 - Small life: drifting clouds, a flock of birds, the neem crown swaying, a falling leaf, a butterfly, twinkling jasmine. Far layers move slower on scroll (parallax). All of it stops for reduced motion.
 - The day's list sits in a sheet that rises over the courtyard; its handle scrolls to the goals.
+
+## Phase 11: painted Kili and courtyard
+
+- Art made with an AI image tool from our own prompts (no other app's art used); sources in the project files `kutti-kili/art/`.
+- `public/kili/*.webp`: Kili cut into parts (head, closed-eye head, body, folded wing, open wings, tail, legs). `Kili.tsx` places them in the same rig groups, so every Phase 9 action still works; blinking swaps in the closed-eye head, flight swaps in the open wings.
+- `public/village/{day,dusk,night}.webp`: the courtyard paintings behind Today (dawn = day with a warm wash). Kili stands on the painted kolam via container-query maths in `today/page.tsx`. Butterfly, falling leaves, birds and night fireflies are drawn on top.
+- `public/kili/mood/1-5.webp`: Kili's faces for the mood picker and the week view.
+- Share cards inline the part images before drawing, so the painted Kili shows on cards too.
