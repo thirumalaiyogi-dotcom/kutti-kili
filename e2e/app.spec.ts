@@ -128,4 +128,19 @@ test("at night Kili is asleep", async ({ page }) => {
   await seeded(page, "en");
   await page.goto("/today");
   await expect(page.locator("svg[data-kili]").first()).toHaveAttribute("data-action", "sleep", { timeout: 5000 });
+  await expect(page.locator(".village")).toHaveAttribute("data-phase", "night");
+});
+
+test("the courtyard follows the time of day and the goals sheet pulls up", async ({ page }) => {
+  await page.addInitScript(() => {
+    Date.prototype.getHours = function () {
+      return 10;
+    };
+  });
+  await seeded(page, "en");
+  await page.goto("/today");
+  await expect(page.locator(".village")).toHaveAttribute("data-phase", "day");
+  const goals = page.locator("#goals");
+  await page.getByRole("button", { name: /Today's goals/ }).click();
+  await expect(goals).toBeInViewport();
 });

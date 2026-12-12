@@ -1,10 +1,10 @@
 /** A small brass bowl that fills with grains (தானியம்). */
-export function GrainBowl({ grains, size, label }: { grains: number; size: number; label: string }) {
+export function GrainBowl({ grains, size, label, compact = false }: { grains: number; size: number; label: string; compact?: boolean }) {
   const pct = Math.max(0, Math.min(1, grains / size));
   const fillTop = 58 - pct * 26; // y of the grain surface
   return (
-    <div className="flex items-center gap-3">
-      <svg viewBox="0 0 80 70" width="56" height="49" role="img" aria-label={`${label}: ${grains} / ${size}`}>
+    <div className={`flex items-center ${compact ? "gap-1.5" : "gap-3"}`}>
+      <svg viewBox="0 0 80 70" width={compact ? 40 : 56} height={compact ? 35 : 49} role="img" aria-label={`${label}: ${grains} / ${size}`}>
         <defs>
           <clipPath id="bowl-clip">
             <path d="M8 30 H72 C72 50 58 62 40 62 C22 62 8 50 8 30 Z" />
@@ -23,7 +23,7 @@ export function GrainBowl({ grains, size, label }: { grains: number; size: numbe
         <path d="M30 63 h20 v4 h-20 z" fill="#b7862a" />
       </svg>
       <div>
-        <div className="text-sm font-medium text-ink-2">{label}</div>
+        {compact ? null : <div className="text-sm font-medium text-ink-2">{label}</div>}
         <div className="text-lg font-bold tabular-nums text-ink">
           {grains} <span className="text-ink-2">/ {size}</span>
         </div>

@@ -344,3 +344,64 @@ dialog.sheet[open] { animation: sheet-up 0.28s cubic-bezier(0.2, 0.9, 0.3, 1) bo
   100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 .chick-rise { animation: chick-rise 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.1) both; }
+
+/* ------------------------------------------------------------------ */
+/* Phase 10: the village courtyard. Layers drift at their own depth.  */
+/* ------------------------------------------------------------------ */
+.village { --sy: 0; }
+.village svg * { transform-box: view-box; }
+.village .v-far { transform: translateY(calc(var(--sy) * 0.42px)); }
+.village .v-mid { transform: translateY(calc(var(--sy) * 0.26px)); }
+.village .v-near { transform: translateY(calc(var(--sy) * 0.1px)); }
+
+@keyframes v-cloud { from { transform: translateX(-160px); } to { transform: translateX(460px); } }
+@keyframes v-birds {
+  0% { transform: translate(-60px, 150px); }
+  100% { transform: translate(460px, 90px); }
+}
+@keyframes v-crown { 0%, 100% { transform: rotate(-1.2deg); } 50% { transform: rotate(1.4deg); } }
+@keyframes v-grass { 0%, 100% { transform: skewX(0); } 50% { transform: skewX(-8deg); } }
+@keyframes v-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+@keyframes v-jasmine { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.35); } }
+@keyframes v-flame { 0%, 100% { transform: scale(1, 1); } 30% { transform: scale(0.85, 1.15); } 60% { transform: scale(1.1, 0.9); } }
+@keyframes v-firefly {
+  0%, 100% { opacity: 0; transform: translate(0, 0); }
+  30% { opacity: 1; }
+  60% { opacity: 0.8; transform: translate(14px, -10px); }
+  80% { opacity: 0; transform: translate(22px, -4px); }
+}
+@keyframes v-leaf {
+  0%, 62% { opacity: 0; transform: translate(0, 0) rotate(0); }
+  64% { opacity: 1; }
+  80% { transform: translate(40px, 130px) rotate(200deg); }
+  96% { opacity: 1; transform: translate(70px, 250px) rotate(380deg); }
+  100% { opacity: 0; transform: translate(72px, 252px) rotate(380deg); }
+}
+@keyframes v-butterfly {
+  0% { transform: translate(-30px, 420px); }
+  20% { transform: translate(90px, 360px); }
+  40% { transform: translate(180px, 410px); }
+  55% { transform: translate(250px, 340px); }
+  70% { transform: translate(258px, 330px); }
+  85% { transform: translate(330px, 390px); }
+  100% { transform: translate(440px, 330px); }
+}
+@keyframes v-wings { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(0.25); } }
+
+.village .v-cloud-a { animation: v-cloud 95s linear infinite; animation-delay: -40s; }
+.village .v-cloud-b { animation: v-cloud 130s linear infinite; animation-delay: -95s; }
+.village .v-birds { animation: v-birds 38s linear infinite; animation-delay: -10s; }
+.village .v-crown { transform-origin: 88px 300px; animation: v-crown 6s ease-in-out infinite; }
+.village .v-grass { transform-origin: 50% 100%; transform-box: fill-box; animation: v-grass 3.6s ease-in-out infinite; }
+.village .v-star { animation: v-twinkle 3.4s ease-in-out infinite; }
+.village .v-jasmine { transform-box: fill-box; transform-origin: center; animation: v-jasmine 4s ease-in-out infinite; }
+.village .v-flame { transform-box: fill-box; transform-origin: 50% 100%; animation: v-flame 0.9s ease-in-out infinite; }
+.village .v-firefly { animation: v-firefly 5.5s ease-in-out infinite; }
+.village .v-leaf { transform-box: fill-box; transform-origin: center; animation: v-leaf 16s ease-in infinite; opacity: 0; }
+.village .v-butterfly { animation: v-butterfly 24s ease-in-out infinite; animation-delay: -6s; }
+.village .v-wings { animation: v-wings 0.22s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .village .v-far, .village .v-mid, .village .v-near { transform: none; }
+  .village .v-leaf, .village .v-butterfly, .village .v-birds, .village .v-firefly { display: none; }
+}
