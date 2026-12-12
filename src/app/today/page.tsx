@@ -14,7 +14,7 @@ import {
 import { Kili } from "@/components/Kili";
 import { LiveKili } from "@/components/LiveKili";
 import { play } from "@/lib/sfx";
-import { VillageScene } from "@/components/VillageScene";
+import { paintedFestival, VillageScene } from "@/components/VillageScene";
 import { skyPhase } from "@/lib/sky";
 import { GrainBowl } from "@/components/GrainBowl";
 import { PlaceScene } from "@/components/Postcard";
@@ -216,8 +216,8 @@ export default function Today() {
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col pb-28">
       {/* courtyard */}
       <section className="relative h-[86dvh] max-h-[760px] min-h-[600px] overflow-hidden [container-type:size]">
-        <VillageScene phase={skyPhase(hour)} />
-        {festival ? <FestivalDecor decor={festival.decor} /> : null}
+        <VillageScene phase={skyPhase(hour)} decor={festival?.decor} />
+        {festival && !paintedFestival(festival.decor, skyPhase(hour)) ? <FestivalDecor decor={festival.decor} /> : null}
         {/* Kili stands on the painted kolam: 22.9% of the painting's height up from its bottom edge */}
         <div className="relative flex h-full flex-col px-4 pb-[calc(max(100cqh,177.7cqw)*0.229-34px)] pt-[max(0.75rem,env(safe-area-inset-top))]">
         <div className="relative flex items-center justify-between gap-2">
