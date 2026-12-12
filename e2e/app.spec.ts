@@ -144,3 +144,16 @@ test("the courtyard follows the time of day and the goals sheet pulls up", async
   await page.getByRole("button", { name: /Today's goals/ }).click();
   await expect(goals).toBeInViewport();
 });
+
+test("Pongal week paints the courtyard for the festival", async ({ page }) => {
+  await page.addInitScript(() => {
+    Date.prototype.getHours = function () {
+      return 10;
+    };
+  });
+  await page.addInitScript((s) => {
+    if (!localStorage.getItem("kutti-kili:v1")) localStorage.setItem("kutti-kili:v1", JSON.stringify(s));
+  }, { ...seed, lang: "en", festivalPreview: "pongal-2027" });
+  await page.goto("/today");
+  await expect(page.locator(".village img")).toHaveAttribute("src", "/village/pongal.webp");
+});

@@ -11,6 +11,16 @@ const PAINTING: Record<SkyPhase, string> = {
   night: "/village/night.webp",
 };
 
+/** Festivals that have their own painted courtyard (used from dawn to dusk). */
+const FESTIVE_PAINTING: Record<string, string> = {
+  pongal: "/village/pongal.webp",
+};
+
+/** True when this festival's look comes from a painting rather than drawn decorations. */
+export function paintedFestival(decor: string | undefined, phase: SkyPhase) {
+  return !!decor && phase !== "night" && decor in FESTIVE_PAINTING;
+}
+
 /** Size of the paintings, in px. Overlays below are drawn in the same space. */
 export const VILLAGE_W = 941;
 export const VILLAGE_H = 1672;
@@ -21,7 +31,7 @@ export const VILLAGE_H = 1672;
  * The painting is anchored to the bottom and covers the box, so only sky gets cropped.
  * It moves a little slower than the page when scrolling, which gives depth.
  */
-export function VillageScene({ phase }: { phase: SkyPhase }) {
+export function VillageScene({ phase, decor }: { phase: SkyPhase; decor?: string }) {
   const root = useRef<HTMLDivElement>(null);
   const night = phase === "night";
 
@@ -46,13 +56,13 @@ export function VillageScene({ phase }: { phase: SkyPhase }) {
       <div className="v-far absolute inset-0">
         {/* eslint-disable-next-line @next/next/no-img-element -- one decorative painting, already sized */}
         <img
-          src={PAINTING[phase]}
+          src={decor && paintedFestival(decor, phase) ? FESTIVE_PAINTING[decor] : PAINTING[phase]}
           alt=""
           fetchPriority="high"
           decoding="async"
           className="absolute inset-0 h-full w-full object-cover object-bottom"
         />
-        {phase === "dawn" ? <div className="absolute inset-0 bg-gradient-to-b from-[#f7a58c]/45 via-[#fbd3a5]/25 to-transparent mix-blend-multiply" /> : null}
+        {phase === "dawn" && !paintedFestival(decor, phase) ? <div className="absolute inset-0 bg-gradient-to-b from-[#f7a58c]/45 via-[#fbd3a5]/25 to-transparent mix-blend-multiply" /> : null}
       </div>
 
       <svg className="absolute inset-0 h-full w-full" viewBox={`0 0 ${VILLAGE_W} ${VILLAGE_H}`} preserveAspectRatio="xMidYMax slice">
