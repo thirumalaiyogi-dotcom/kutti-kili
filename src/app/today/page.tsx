@@ -14,7 +14,8 @@ import {
 import { Kili } from "@/components/Kili";
 import { LiveKili } from "@/components/LiveKili";
 import { play } from "@/lib/sfx";
-import { KolamBackdrop } from "@/components/Kolam";
+import { VillageScene } from "@/components/VillageScene";
+import { skyPhase } from "@/lib/sky";
 import { GrainBowl } from "@/components/GrainBowl";
 import { PlaceScene } from "@/components/Postcard";
 import { PrimaryButton } from "@/components/ui";
@@ -214,13 +215,13 @@ export default function Today() {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col pb-28">
       {/* courtyard */}
-      <section className="relative overflow-hidden rounded-b-[36px] bg-surface-2 px-5 pb-5 pt-[max(1rem,env(safe-area-inset-top))] text-turmeric/25 dark:text-turmeric/10">
-        <KolamBackdrop id="kolam-today" />
+      <section className="relative flex h-[86dvh] max-h-[760px] min-h-[600px] flex-col overflow-hidden px-4 pb-[4.25rem] pt-[max(0.75rem,env(safe-area-inset-top))]">
+        <VillageScene phase={skyPhase(hour)} />
         {festival ? <FestivalDecor decor={festival.decor} /> : null}
         <div className="relative flex items-center justify-between gap-2">
-          <div className="min-w-0">
+          <div className="min-w-0 rounded-2xl bg-surface/85 px-3.5 py-1.5 shadow-sm backdrop-blur-sm">
             <p className="text-sm font-medium text-ink-2">{t.today}</p>
-            <h1 className="text-[1.3rem] font-bold leading-snug text-ink">{t.greet(part, state.name)}</h1>
+            <h1 className="text-[1.15rem] font-bold leading-snug text-ink">{t.greet(part, state.name)}</h1>
           </div>
           <div className="flex shrink-0 gap-2">
             <Link href="/settings" aria-label={t.settings} className="flex h-12 w-12 items-center justify-center rounded-full bg-surface text-ink-2 shadow-sm">
@@ -232,8 +233,19 @@ export default function Today() {
           </div>
         </div>
 
+        <div className="relative mt-2 flex items-stretch gap-2">
+          <div className="min-w-0 flex-1 rounded-2xl bg-surface/85 px-3 py-1.5 shadow-sm backdrop-blur-sm">
+            <p className="text-base font-semibold leading-tight text-ink">
+              {kiliName} <span className="text-sm font-medium text-ink-2">· {t.stages[stage]}</span>
+            </p>
+            <p className="text-xs text-ink-2">{t.shownUp(state.daysShownUp)}</p>
+          </div>
+          <div ref={bowlRef} key={bowlKey} className={`flex shrink-0 items-center rounded-2xl bg-surface/85 px-3 py-1 shadow-sm backdrop-blur-sm ${bowlKey ? "grain-pop" : ""}`}>
+            <GrainBowl compact grains={state.grains} size={state.bowlSize} label={t.bowl} />
+          </div>
+        </div>
         {/* Kili's line */}
-        <div className="relative mx-auto mt-3 max-w-[19rem]" aria-live="polite">
+        <div className="relative mx-auto mt-auto max-w-[19rem]" aria-live="polite">
           <p key={shownLine} className="fade-up rounded-2xl bg-surface px-4 py-2.5 text-center text-[0.98rem] text-ink shadow-sm">
             {shownLine}
           </p>
@@ -269,18 +281,19 @@ export default function Today() {
             </div>
           )}
         </div>
-        <p className="relative mt-1 text-center text-lg font-semibold text-ink">
-          {kiliName} <span className="text-sm font-medium text-ink-2">· {t.stages[stage]}</span>
-        </p>
-        <p className="relative text-center text-xs text-ink-2">{t.shownUp(state.daysShownUp)}</p>
-        <div className="relative mt-3 flex justify-center">
-          <div ref={bowlRef} key={bowlKey} className={`rounded-card bg-surface px-4 py-2 shadow-sm ${bowlKey ? "grain-pop" : ""}`}>
-            <GrainBowl grains={state.grains} size={state.bowlSize} label={t.bowl} />
-          </div>
-        </div>
       </section>
 
-      <div className="grid gap-3 px-5 pt-5">
+      {/* the day's list rises over the courtyard like a sheet */}
+      <div className="relative z-10 -mt-8 rounded-t-[32px] bg-bg shadow-[0_-10px_30px_rgba(29,42,34,0.14)]">
+      <button
+        type="button"
+        onClick={() => document.getElementById("goals")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+        className="flex min-h-12 w-full flex-col items-center justify-center gap-1 pt-2 text-sm font-semibold text-ink-2"
+      >
+        <span aria-hidden="true" className="h-1.5 w-11 rounded-full bg-line" />
+        <span>{t.todaysGoals} · <span className="tabular-nums">{doneCount} / {rows.length}</span></span>
+      </button>
+      <div className="grid gap-3 px-5 pt-1">
         {/* Kili is back with a story */}
         {returned && journeyPlace ? (
           <section className="fade-up overflow-hidden rounded-sheet border-2 border-turmeric bg-surface" aria-labelledby="back-title">
@@ -358,7 +371,7 @@ export default function Today() {
         ) : null}
 
         {/* goals */}
-        <h2 className="mt-1 flex items-baseline justify-between text-lg font-bold text-ink">
+        <h2 id="goals" className="mt-1 flex scroll-mt-4 items-baseline justify-between text-lg font-bold text-ink">
           {t.todaysGoals}
           <span className="text-sm font-medium tabular-nums text-ink-2">{doneCount} / {rows.length}</span>
         </h2>
@@ -450,6 +463,7 @@ export default function Today() {
           </Link>
         </div>
 
+      </div>
       </div>
 
       {seeds.map((g) => (

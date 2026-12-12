@@ -290,3 +290,10 @@ Logic in `src/lib/report.ts` (tested in `tests/report.test.ts`), drawing in `src
 ## Roadmap
 
 All 8 phases are done. Next, when you are ready: a Supabase project for real friends and cloud backup, and Razorpay live keys.
+
+## Phase 10: the village courtyard
+
+- `src/components/VillageScene.tsx`: Today's top is now a full-screen Tamil Nadu courtyard drawn in SVG layers: sky, hills with a far gopuram and coconut palms, compound wall, a tiled house with thinnai, pillars and jasmine, a neem tree, and the swept floor with the morning kolam.
+- `src/lib/sky.ts`: the hour picks dawn, day, dusk or night (sky colours, sun or moon and stars, lit window and lamp, fireflies).
+- Small life: drifting clouds, a flock of birds, the neem crown swaying, a falling leaf, a butterfly, twinkling jasmine. Far layers move slower on scroll (parallax). All of it stops for reduced motion.
+- The day's list sits in a sheet that rises over the courtyard; its handle scrolls to the goals.
