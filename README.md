@@ -246,6 +246,26 @@ Run all database checks with `npm run test:db`.
 
 Logic in `src/lib/report.ts` (tested in `tests/report.test.ts`), drawing in `src/lib/cards.ts`.
 
+## Phase 7: reminders and the ₹99 unlock ✅
+
+**Reminders** (`src/lib/reminders.ts`, `src/lib/notify.ts`, `public/sw.js`, `/settings`)
+- At most 2 a day, in Kili's voice, with a different line each day. The morning one is skipped after a check-in, the evening one after thanks.
+- While the app is open, `ReminderClock` shows the next one on time. When it is closed, the service worker shows due reminders on `periodicsync` (Chrome, installed app only; the browser decides how often).
+- Because web notifications can sleep, Settings also offers a calendar file (`.ics`, two daily repeating events with an alert). This is the sure-shot path.
+- Tapping a reminder opens `/today?from=reminder&slot=...`: Kili says the line (aloud if the voice is on) and opens the check-in or thanks sheet.
+
+**₹99 lifetime unlock** (`src/lib/server/pay.ts`, `/api/pay/*`, `src/lib/checkout.ts`, `src/lib/premium.ts`)
+1. `/api/pay/order` creates a ₹99 Razorpay order (notes `app: kutti-kili`).
+2. Razorpay Checkout (UPI first) runs in the browser.
+3. `/api/pay/verify` checks the signature **and** fetches the payment from Razorpay (captured, ₹99, INR, our app) before it signs an unlock token with `UNLOCK_SECRET`. The browser's word alone never unlocks.
+4. New phone: `/api/pay/restore` with the `pay_...` ID from the receipt.
+5. `/api/pay/webhook` verifies `X-Razorpay-Signature` and logs the event (Vercel logs are the audit trail until a database is connected).
+- What the unlock adds: sea/bell/night sounds, 4-7-8 and 4-4-4 breathing, the 50+10 study block, the monthly card. Check-in, goals, help numbers, grounding, calm breath, rain, day and week cards stay free. Change the split in `src/lib/premium.ts`.
+
+**Admin**: `/admin` (not indexed) lists payments live from Razorpay with masked payer details. It needs `ADMIN_KEY`.
+
+**Setup (Vercel > Project > Settings > Environment Variables)**: `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, `UNLOCK_SECRET`, `ADMIN_KEY` (see `.env.example`). Use Razorpay **test** keys first. Without keys the app says "payments coming soon" and nothing breaks.
+
 ## Roadmap
 
-7 notifications and ₹99 unlock · 8 world-class polish.
+8 world-class polish.

@@ -1,7 +1,9 @@
 "use client";
 
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { cardOpen } from "@/lib/premium";
+import { UNLOCK_HREF } from "@/components/Lock";
 import { todayKey } from "@/lib/store";
 import { useT } from "@/lib/useT";
 import { dailyReport, monthlyReport, weeklyReport } from "@/lib/report";
@@ -25,7 +27,8 @@ function Share() {
   const { t, lang, state } = useT();
   const params = useSearchParams();
   const first = params.get("k");
-  const [kind, setKind] = useState<Kind>(first === "week" || first === "month" ? first : "day");
+  const router = useRouter();
+  const [kind, setKind] = useState<Kind>(first === "week" || (first === "month" && cardOpen(state, "month")) ? first : "day");
   const [showMood, setShowMood] = useState(false);
   const [showName, setShowName] = useState(true);
   const [preview, setPreview] = useState<string | null>(null);
@@ -95,10 +98,10 @@ function Share() {
             type="button"
             role="tab"
             aria-selected={kind === k}
-            onClick={() => { setKind(k); setMsg(null); }}
+            onClick={() => { if (!cardOpen(state, k)) { router.push(UNLOCK_HREF); return; } setKind(k); setMsg(null); }}
             className={`min-h-11 rounded-full px-1 text-[0.92rem] font-semibold ${kind === k ? "bg-surface text-ink shadow-sm" : "text-ink-2"}`}
           >
-            {label}
+            {label}{cardOpen(state, k) ? null : " 🔒"}
           </button>
         ))}
       </div>

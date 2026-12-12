@@ -7,13 +7,14 @@ import type { ShopState } from "./shop";
 import { toDateKey, addDays } from "./dates";
 import type { Exam, FocusTimer } from "./calm";
 import { makeCode, type SocialState } from "./social";
+import type { PremiumState } from "./premium";
 
 export type Role = "student" | "working" | "business" | "home";
 
 /** A goal the user added with "+ சேர்". date null = every day. */
 export type CustomTask = { id: string; title: string; emoji: string; date: string | null; time: string | null };
 
-export type LocalState = LoopState & ShopState & SocialState & {
+export type LocalState = LoopState & ShopState & SocialState & PremiumState & {
   version: 1;
   lang: Lang;
   name: string;
@@ -38,6 +39,8 @@ export type LocalState = LoopState & ShopState & SocialState & {
   focusDone: Record<string, number>;
   timer: FocusTimer | null;
   voiceOn: boolean;
+  /** Phase 7: asked the phone for notification permission once */
+  notifyAsked: boolean;
 };
 
 export const DEFAULT_STATE: LocalState = {
@@ -79,6 +82,8 @@ export const DEFAULT_STATE: LocalState = {
   vibesIn: [],
   vibesSent: {},
   nest: null,
+  premium: null,
+  notifyAsked: false,
 };
 
 /** Count one finished calm tool for today. */

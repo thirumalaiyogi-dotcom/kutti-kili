@@ -21,6 +21,8 @@ import { activeFestival, festivalGoalId, FESTIVALS } from "@/lib/festivals";
 import { kuralFor } from "@/lib/kural";
 import { KuralCard } from "@/components/KuralCard";
 import { BottomNav } from "@/components/BottomNav";
+import { lineFor } from "@/lib/reminders";
+import { speak } from "@/lib/sounds";
 import { CourtyardItems, FestivalDecor } from "@/components/Courtyard";
 import type { Wear } from "@/components/Kili";
 
@@ -68,6 +70,25 @@ export default function Today() {
   useEffect(() => {
     if (state?.onboardedAt && state.journey?.status === "flying") updateState((s) => settleJourney(s, todayKey(s)));
   }, [state?.onboardedAt, state?.journey?.status, today]);  
+
+  // Opened from one of Kili's reminders: Kili says the line (out loud if the voice is on) and opens the right sheet.
+  const fromReminder = useRef(false);
+  useEffect(() => {
+    if (!state?.onboardedAt || !today || fromReminder.current) return;
+    const q = new URLSearchParams(window.location.search);
+    if (q.get("from") !== "reminder") return;
+    fromReminder.current = true;
+    const slot = q.get("slot") === "evening" ? "evening" : "morning";
+    const { body } = lineFor(state, slot, today);
+    window.history.replaceState(null, "", "/today");
+    const id = setTimeout(() => {
+      setLine(body);
+      if (state.voiceOn) speak(body, state.lang);
+      if (slot === "morning" && !state.checkins[today]) setSheet("checkin");
+      if (slot === "evening" && !state.thanks[today]) setSheet("thanks");
+    }, 0);
+    return () => clearTimeout(id);
+  }, [state, today]);
 
   useEffect(() => {
     // Read the clock only on the client.
@@ -172,10 +193,10 @@ export default function Today() {
             <h1 className="text-[1.3rem] font-bold leading-snug text-ink">{t.greet(part, state.name)}</h1>
           </div>
           <div className="flex shrink-0 gap-2">
-            <Link href="/signin" aria-label={t.saveProgress} className="flex h-12 w-12 items-center justify-center rounded-full bg-surface text-ink-2 shadow-sm">
+            <Link href="/settings" aria-label={t.settings} className="flex h-12 w-12 items-center justify-center rounded-full bg-surface text-ink-2 shadow-sm">
               <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-                <circle cx="12" cy="8" r="4" stroke="currentColor" strokeWidth="2" fill="none" />
-                <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" />
+                <circle cx="12" cy="12" r="3.2" stroke="currentColor" strokeWidth="2" fill="none" />
+                <path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
               </svg>
             </Link>
           </div>

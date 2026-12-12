@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Noto_Sans_Tamil } from "next/font/google";
 import { RegisterSW } from "@/components/RegisterSW";
+import { ReminderClock } from "@/components/ReminderClock";
 import "./globals.css";
 
 const latin = Inter({ variable: "--font-latin", subsets: ["latin"], display: "swap" });
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-dvh">
         {children}
         <RegisterSW />
+        <ReminderClock />
       </body>
     </html>
   );
