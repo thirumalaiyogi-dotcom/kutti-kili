@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { Kural } from "@/lib/kural";
 import type { useT } from "@/lib/useT";
+import { H, THEMES, W, drawKili, newCard, shareOrSave, toBlob, wrap } from "@/lib/cardCanvas";
 
 type T = ReturnType<typeof useT>["t"];
 
@@ -49,57 +50,15 @@ export function KuralCard({ t, lang, kural }: { t: T; lang: "ta" | "en"; kural: 
 
 /** Draw a 1080x1920 (9:16) status card and share it, or save it. */
 async function shareKural(kural: Kural, lang: "ta" | "en"): Promise<"shared" | "saved" | "cancel"> {
-  const W = 1080, H = 1920;
-  const c = document.createElement("canvas");
-  c.width = W;
-  c.height = H;
-  const g = c.getContext("2d")!;
-  const family = getComputedStyle(document.body).fontFamily;
-  await Promise.all([
-    document.fonts.load(`700 60px ${family}`, "தமிழ்"),
-    document.fonts.load(`400 40px ${family}`, "தமிழ்"),
-  ]).catch(() => {});
+  const { c, g, font } = await newCard(THEMES.day);
+  await drawKili(g, W / 2 - 170, 210, 340);
 
-  const bg = g.createLinearGradient(0, 0, 0, H);
-  bg.addColorStop(0, "#2f8a4d");
-  bg.addColorStop(1, "#174d2c");
-  g.fillStyle = bg;
-  g.fillRect(0, 0, W, H);
-  // kolam dots
-  g.fillStyle = "rgba(255,255,255,0.08)";
-  for (let y = 40; y < H; y += 80) for (let x = 40; x < W; x += 80) {
-    g.beginPath();
-    g.arc(x, y, 5, 0, Math.PI * 2);
-    g.fill();
-  }
-
-  // Kili from the page, colours resolved
-  const svg = document.querySelector("svg[data-kili]");
-  if (svg) {
-    const css = getComputedStyle(document.documentElement);
-    const markup = svg.outerHTML
-      .replace(/var\((--[\w-]+)\)/g, (_, v) => css.getPropertyValue(v).trim() || "#000")
-      .replace(/class="[^"]*"/g, "")
-      .replace(/^<svg([^>]*?)\s(width|height)="[^"]*"([^>]*?)\s(width|height)="[^"]*"/, "<svg$1$3")
-      .replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="220"');
-    const img = new Image();
-    const url = URL.createObjectURL(new Blob([markup], { type: "image/svg+xml" }));
-    await new Promise<void>((res) => {
-      img.onload = () => res();
-      img.onerror = () => res();
-      img.src = url;
-    });
-    if (img.complete && img.naturalWidth) g.drawImage(img, W / 2 - 170, 210, 340, 374);
-    URL.revokeObjectURL(url);
-  }
-
-  g.textAlign = "center";
   g.fillStyle = "#efb02b";
-  g.font = `700 46px ${family}`;
+  g.font = font(700, 46);
   g.fillText(lang === "ta" ? "இன்றைய குறள்" : "Thirukkural of the day", W / 2, 680);
 
   g.fillStyle = "#ffffff";
-  g.font = `700 60px ${family}`;
+  g.font = font(700, 60);
   let y = 820;
   for (const line of [kural.l1, kural.l2]) {
     for (const part of wrap(g, line, W - 160)) {
@@ -111,46 +70,16 @@ async function shareKural(kural: Kural, lang: "ta" | "en"): Promise<"shared" | "
   g.fillRect(W / 2 - 60, y, 120, 4);
   y += 90;
   g.fillStyle = "#e9f5ec";
-  g.font = `400 42px ${family}`;
+  g.font = font(400, 42);
   for (const part of wrap(g, lang === "ta" ? kural.ta : kural.en, W - 200)) {
     g.fillText(part, W / 2, y);
     y += 64;
   }
   g.fillStyle = "rgba(255,255,255,0.7)";
-  g.font = `600 36px ${family}`;
+  g.font = font(600, 36);
   g.fillText(`${lang === "ta" ? "குறள்" : "Kural"} ${kural.n}  ·  குட்டி கிளி`, W / 2, H - 120);
 
-  const blob = await new Promise<Blob | null>((r) => c.toBlob(r, "image/png"));
+  const blob = await toBlob(c);
   if (!blob) return "cancel";
-  const file = new File([blob], `kural-${kural.n}.png`, { type: "image/png" });
-  const text = `${kural.l1}\n${kural.l2}\n— ${lang === "ta" ? kural.ta : kural.en}`;
-  if (navigator.canShare?.({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file], text });
-      return "shared";
-    } catch {
-      return "cancel";
-    }
-  }
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = file.name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-  return "saved";
-}
-
-function wrap(g: CanvasRenderingContext2D, text: string, max: number): string[] {
-  const words = text.split(/\s+/);
-  const lines: string[] = [];
-  let cur = "";
-  for (const w of words) {
-    const next = cur ? `${cur} ${w}` : w;
-    if (g.measureText(next).width > max && cur) {
-      lines.push(cur);
-      cur = w;
-    } else cur = next;
-  }
-  if (cur) lines.push(cur);
-  return lines;
+  return shareOrSave(blob, `kural-${kural.n}.png`, `${kural.l1}\n${kural.l2}\n— ${lang === "ta" ? kural.ta : kural.en}`);
 }
