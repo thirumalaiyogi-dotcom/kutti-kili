@@ -186,7 +186,8 @@ body {
 }
 dialog.sheet[open] { animation: sheet-up 0.28s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
 .grain-pop { animation: grain-pop 0.45s ease-out; }
-.fly-away { animation: fly-away 1.2s ease-in forwards; }
+/* Kili first crouches and takes off in place (video or rig), then the whole stage lifts away */
+.fly-away { animation: fly-away 1.2s ease-in 3.6s forwards; }
 .tick-pop { animation: tick-pop 0.3s ease-out; }
 
 /* Phase 4: the breathing circle grows and shrinks with the breath */
