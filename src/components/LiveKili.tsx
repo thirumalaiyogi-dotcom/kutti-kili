@@ -36,6 +36,12 @@ export function LiveKili({ size, title, wear, festival, cheer = 0, flying = fals
   const [facing, setFacing] = useState<1 | -1>(1);
   const [hearts, setHearts] = useState<number[]>([]);
   const [seed, setSeed] = useState<number | null>(null);
+  const [filmReady, setFilmReady] = useState(false);
+  const [canFilm, setCanFilm] = useState(false);
+  useEffect(() => {
+    const id = setTimeout(() => setCanFilm(!reducedMotion()), 0);
+    return () => clearTimeout(id);
+  }, []);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const busy = useRef(false); // a hop or tap reaction is playing
   const xRef = useRef(50);
@@ -150,6 +156,10 @@ export function LiveKili({ size, title, wear, festival, cheer = 0, flying = fals
   };
 
   const h = Math.round((size * 220) / 200);
+  // While Kili simply stands (no outfit, no festival look), show the painted video loop.
+  const plain = !festival && !(wear && Object.values(wear).some(Boolean));
+  const filmed = plain && action === "idle" && canFilm;
+  const film = (size * 186) / 200;
   return (
     <div className="relative w-full" style={{ height: h + 6 }}>
       <div
@@ -175,8 +185,23 @@ export function LiveKili({ size, title, wear, festival, cheer = 0, flying = fals
           aria-label={tapLabel ?? title}
           className="block rounded-full focus-visible:outline-offset-4"
         >
-          <span className="flip block" style={{ transform: `scaleX(${facing})` }}>
-            <Kili size={size} action={action} title={title} wear={wear} festival={festival} />
+          <span className="flip relative block" style={{ transform: `scaleX(${facing})` }}>
+            <span className={`block ${filmed && filmReady ? "invisible" : ""}`}>
+              <Kili size={size} action={action} title={title} wear={wear} festival={festival} />
+            </span>
+            {filmed ? (
+              // The owner's image-to-video clip of this same Kili, background keyed out.
+              // Measured against the rig: the clip's square is 186 rig units wide, its corner at (7, 21) (beak and feet line up).
+              // eslint-disable-next-line @next/next/no-img-element -- animated webp
+              <img
+                src="/kili/anim/idle.webp"
+                alt=""
+                aria-hidden="true"
+                onLoad={() => setFilmReady(true)}
+                className="pointer-events-none absolute max-w-none"
+                style={{ width: film, height: film, left: (size * 7) / 200, top: (size * 21) / 200, opacity: filmReady ? 1 : 0 }}
+              />
+            ) : null}
           </span>
         </button>
       </div>
