@@ -144,3 +144,27 @@ test("the courtyard follows the time of day and the goals sheet pulls up", async
   await page.getByRole("button", { name: /Today's goals/ }).click();
   await expect(goals).toBeInViewport();
 });
+
+test("the recorded sounds load: Kili's voice on tap, the veena theme and egg in onboarding", async ({ page }) => {
+  const heard = new Map<string, number>();
+  page.on("response", (r) => {
+    const m = r.url().match(/\/sound\/(\w+)\.mp3$/);
+    if (m) heard.set(m[1], r.status());
+  });
+  const errors = watchErrors(page);
+  await page.goto("/onboarding");
+  await page.getByRole("button", { name: "அடுத்து" }).click();
+  await page.getByRole("radio").first().click();
+  await page.getByRole("button", { name: "அடுத்து" }).click();
+  const egg = page.getByRole("button", { name: /முட்டை/ }).first();
+  for (let i = 0; i < 3; i++) await egg.click();
+  await expect.poll(() => heard.get("muttai")).toBe(200);
+  expect(heard.get("veenai")).toBe(200);
+
+  await page.evaluate(() => localStorage.clear());
+  await seeded(page, "en");
+  await page.goto("/today");
+  await page.locator("button:has(svg[data-kili])").first().click();
+  await expect.poll(() => heard.get("kural")).toBe(200);
+  expect(errors).toEqual([]);
+});

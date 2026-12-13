@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Kili, type FestivalLook, type KiliAction, type Wear } from "./Kili";
-import { play } from "@/lib/sfx";
+import { clip, play } from "@/lib/sfx";
 
 type Props = {
   size: number;
@@ -110,7 +110,9 @@ export function LiveKili({ size, title, wear, festival, cheer = 0, flying = fals
     setWalkMs(0);
     setSeed(null);
     setAction("hop");
-    play(sound);
+    // Kili's own recorded voice when tapped; the little synth tweet for cheers from goals.
+    if (sound === "chirp") clip("kural", { volume: 0.7, maxSec: 1.8, fadeOut: 0.5 });
+    else play(sound);
     setHearts((h) => [...h.slice(-4), Date.now()]);
     setTimeout(() => {
       busy.current = false;
@@ -131,7 +133,7 @@ export function LiveKili({ size, title, wear, festival, cheer = 0, flying = fals
     if (!flying) return;
     const id = setTimeout(() => {
       setAction("fly");
-      play("flap");
+      clip("siragu", { volume: 0.7, maxSec: 2.6, fadeOut: 0.8 });
     }, 0);
     return () => clearTimeout(id);
   }, [flying]);

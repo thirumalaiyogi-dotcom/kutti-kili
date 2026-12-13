@@ -49,6 +49,8 @@ test("free things stay free, the rest opens with the unlock", () => {
   const paid = { premium: { token: unlockToken("u", "pay_ABC123"), paymentId: "pay_ABC123", at: "x" } };
   assert.equal(soundOpen(free, "rain"), true);
   assert.equal(soundOpen(free, "sea"), false);
+  assert.equal(soundOpen(free, "veena"), true);
+  assert.equal(soundOpen(free, "village"), false);
   assert.equal(soundOpen(paid, "sea"), true);
   assert.equal(patternOpen(free, "calm"), true);
   assert.equal(patternOpen(free, "sleep"), false);

@@ -3,13 +3,22 @@
  * Kili's little sounds, all synthesised live with Web Audio (no files, no licences, works offline).
  * Every call checks the "sounds on" setting first.
  */
-import { audio } from "./sounds";
+import { audio, playClip, type Clip, type Player } from "./sounds";
 
 export type Sfx = "chirp" | "chirp2" | "tap" | "crack" | "shatter" | "flap" | "grain" | "sparkle" | "yawn";
 
 let enabled = true;
 export function setSfxEnabled(on: boolean) {
   enabled = on;
+}
+export const sfxEnabled = () => enabled;
+
+const SILENT: Player = { stop() {}, setVolume() {} };
+
+/** A recorded clip that obeys the same "sounds on" setting as the synth sounds. */
+export function clip(name: Clip, opts?: Parameters<typeof playClip>[1]): Player {
+  if (!enabled || typeof window === "undefined") return SILENT;
+  return playClip(name, opts);
 }
 
 function env(c: AudioContext, g: GainNode, at: number, peak: number, attack: number, decay: number) {

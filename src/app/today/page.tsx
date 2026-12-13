@@ -13,7 +13,7 @@ import {
 } from "@/lib/loop";
 import { Kili } from "@/components/Kili";
 import { LiveKili } from "@/components/LiveKili";
-import { play } from "@/lib/sfx";
+import { clip, play } from "@/lib/sfx";
 import { VillageScene } from "@/components/VillageScene";
 import { skyPhase } from "@/lib/sky";
 import { GrainBowl } from "@/components/GrainBowl";
@@ -67,6 +67,22 @@ export default function Today() {
   useEffect(() => {
     if (state && !state.onboardedAt) router.replace("/onboarding");
   }, [state, router]);
+
+  // A soft village-morning bed under the courtyard (not at night). Phones only allow sound
+  // after a touch, so it starts on the first tap and fades out when the screen closes.
+  const ambienceOn = !!state?.onboardedAt && (state?.sfxOn ?? true) && skyPhase(hour) !== "night";
+  useEffect(() => {
+    if (!ambienceOn) return;
+    let player: ReturnType<typeof clip> | null = null;
+    const start = () => {
+      if (!player) player = clip("mutram", { volume: 0.16, loop: true, fadeIn: 3 });
+    };
+    window.addEventListener("pointerdown", start, { once: true });
+    return () => {
+      window.removeEventListener("pointerdown", start);
+      player?.stop(0.8);
+    };
+  }, [ambienceOn]);
 
   const today = state ? todayKey(state) : "";
 

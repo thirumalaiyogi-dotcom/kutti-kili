@@ -1,10 +1,10 @@
 /**
  * What the one-time ₹99 unlock adds. Everything that helps on a hard day stays free:
- * check-in, help numbers, grounding, the calm breathing pattern, rain sounds, daily and weekly cards.
+ * check-in, help numbers, grounding, the calm breathing pattern, rain and veena sounds, daily and weekly cards.
  */
 export type PremiumState = { premium: { token: string; paymentId: string; at: string } | null };
 
-export const FREE_SOUNDS = ["rain"] as const;
+export const FREE_SOUNDS = ["rain", "veena"] as const;
 export const FREE_PATTERNS = ["calm"] as const;
 /** Exam presets by index: 25+5 is free, 50+10 is part of the unlock. */
 export const FREE_PRESETS = [0] as const;
