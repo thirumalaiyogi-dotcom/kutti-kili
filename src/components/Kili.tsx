@@ -2,7 +2,6 @@
  * Kutti Kili: our own painted parakeet, cut into parts (head, body, wings, tail, legs)
  * so each part can move. The paintings live in /public/kili.
  */
-import { itemByKey } from "@/lib/shop";
 
 export type Wear = Partial<Record<"neck" | "body" | "eyes" | "head", string>>;
 export type FestivalLook = "star" | "sugarcane" | "lamp" | "crescent" | "jasmine" | "flower";
@@ -69,8 +68,8 @@ export function Kili({ size = 180, className = "", mode = "idle", action, title,
         </g>
 
         <g className="k-body">
-          <Part n="body" x={50} y={100} w={102} h={94} />
-          <g transform="translate(2 16)">{wear.body ? <BodyWear itemKey={wear.body} /> : null}</g>
+          {/* outfits are painted into the body piece itself, so they wrap the round body */}
+          <Part n={BODY_OUTFITS.has(wear.body ?? "") ? `body-${wear.body}` : "body"} x={50} y={100} w={102} h={94} />
         </g>
 
         {/* near wing: folded at rest, spread open in flight */}
@@ -83,19 +82,36 @@ export function Kili({ size = 180, className = "", mode = "idle", action, title,
           </g>
         </g>
 
+        {/* the garland hangs on the chest, in front of the folded wing */}
+        {neck ? (
+          <g className="k-body">
+            <Part n={`garland-${neck === "rose" ? "rose" : "jasmine"}`} x={94} y={104} w={60} h={78} rotate="rotate(-6 124 110)" />
+          </g>
+        ) : null}
+
         <g className="k-head">
-          <g className="k-eye">
-            <Part n="head" x={60} y={22} w={104} h={100} />
-          </g>
-          <g className="k-eye-shut">
-            <Part n="head-shut" x={60} y={22} w={104} h={100} />
-          </g>
-          {neck ? <g transform="translate(4 2)"><Garland itemKey={neck} /></g> : null}
-          <g transform="translate(14 -24)">
-            {wear.eyes === "glasses" ? <Glasses /> : null}
-            {wear.head === "pottu" ? <circle cx="128" cy="78" r="3.4" fill="var(--kumkum)" /> : null}
-            {festival === "flower" ? <Flower /> : null}
-          </g>
+          {wear.eyes === "glasses" ? (
+            <>
+              <g className="k-eye">
+                <Part n="head-glasses" x={GLASSES_HEAD[0]} y={GLASSES_HEAD[1]} w={GLASSES_HEAD[2]} h={GLASSES_HEAD[3]} />
+              </g>
+              <g className="k-eye-shut">
+                <Part n="head-shut-glasses" x={GLASSES_HEAD[0]} y={GLASSES_HEAD[1]} w={GLASSES_HEAD[2]} h={GLASSES_HEAD[3]} />
+              </g>
+            </>
+          ) : (
+            <>
+              <g className="k-eye">
+                <Part n="head" x={60} y={22} w={104} h={100} />
+              </g>
+              <g className="k-eye-shut">
+                <Part n="head-shut" x={60} y={22} w={104} h={100} />
+              </g>
+            </>
+          )}
+          {wear.head === "pottu" ? <Wearable n="pottu" x={137} y={48} w={9} h={9} /> : null}
+          {wear.head === "chutti" ? <Wearable n="chutti" x={118} y={30} w={20} h={26} /> : null}
+          <g transform="translate(14 -24)">{festival === "flower" ? <Flower /> : null}</g>
         </g>
       </g>
 
@@ -114,53 +130,14 @@ export function Kili({ size = 180, className = "", mode = "idle", action, title,
   );
 }
 
-function BodyWear({ itemKey }: { itemKey: string }) {
-  if (itemKey === "angavastram") {
-    return (
-      <g>
-        <path d="M60 104 C90 112 122 140 148 150 L142 164 C112 152 84 128 56 118 Z" fill="#fffaf0" />
-        <path d="M60 104 C90 112 122 140 148 150 M56 118 C84 128 112 152 142 164" stroke="#d9a53a" strokeWidth="3.5" fill="none" />
-      </g>
-    );
-  }
-  const color = itemByKey(itemKey)?.color ?? "#a3203a";
-  return (
-    <g>
-      <path d="M50 150 C72 160 128 160 154 148 L160 178 C132 192 70 192 44 178 Z" fill={color} />
-      <path d="M46 176 C72 189 130 189 158 176" stroke="#efc04f" strokeWidth="6" fill="none" />
-      <path d="M48 168 C74 180 128 180 156 166" stroke="#efc04f" strokeWidth="1.5" strokeDasharray="2 5" fill="none" />
-    </g>
-  );
-}
+/** Body pieces repainted with each outfit (public/kili/body-<key>.webp). */
+const BODY_OUTFITS = new Set(["pavadai-red", "pavadai-mango", "pavadai-peacock", "pavadai-pink", "angavastram"]);
+/** The head repainted with side-view sunglasses is a little taller than the plain head. */
+const GLASSES_HEAD = [60, 16, 100, 106] as const;
 
-function Garland({ itemKey }: { itemKey: string }) {
-  const color = itemKey === "rose" ? "#d6334f" : "#fffdf5";
-  const pts = Array.from({ length: 11 }, (_, i) => {
-    const t = i / 10;
-    // quadratic curve M70 112 Q104 146 138 124
-    const x = (1 - t) ** 2 * 70 + 2 * (1 - t) * t * 104 + t ** 2 * 138;
-    const y = (1 - t) ** 2 * 112 + 2 * (1 - t) * t * 146 + t ** 2 * 124;
-    return [x, y];
-  });
-  return (
-    <g>
-      <path d="M70 112 Q104 146 138 124" stroke="#2e7d47" strokeWidth="2" fill="none" />
-      {pts.map(([x, y], i) => (
-        <circle key={i} cx={x} cy={y} r="4.6" fill={color} stroke={itemKey === "rose" ? "#9e1f36" : "#e6dcc0"} strokeWidth="1" />
-      ))}
-      <circle cx="104" cy="138" r="5" fill="#efb02b" />
-    </g>
-  );
-}
-
-function Glasses() {
-  return (
-    <g>
-      <path d="M96 88 L106 89" stroke="#1b2420" strokeWidth="3" strokeLinecap="round" />
-      <rect x="105" y="82" width="27" height="19" rx="7" fill="#1b2420" />
-      <path d="M110 86 l8 0" stroke="#fff" strokeWidth="2" strokeLinecap="round" opacity=".7" />
-    </g>
-  );
+/** A painted shop item (public/shop/<key>.webp), placed on Kili in the rig's 200x220 units. */
+function Wearable({ n, x, y, w, h, rotate }: { n: string; x: number; y: number; w: number; h: number; rotate?: string }) {
+  return <image href={`/shop/${n}.webp`} x={x} y={y} width={w} height={h} transform={rotate} preserveAspectRatio="xMidYMid meet" />;
 }
 
 function Flower() {

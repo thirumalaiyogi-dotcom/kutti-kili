@@ -24,6 +24,7 @@ export const ITEMS: Item[] = [
   { key: "pavadai-red", slot: "body", kind: "outfit", price: 25, emoji: "👗", ta: "அரக்குப் பட்டுப் பாவாடை", en: "Maroon silk pavadai", color: "#a3203a" },
   { key: "glasses", slot: "eyes", kind: "outfit", price: 15, emoji: "🕶️", ta: "கூலிங் கிளாஸ்", en: "Cooling glasses" },
   { key: "pottu", slot: "head", kind: "outfit", price: 5, emoji: "🔴", ta: "குங்குமப் பொட்டு", en: "Kumkum pottu" },
+  { key: "chutti", slot: "head", kind: "outfit", price: 20, emoji: "💎", ta: "நெற்றிச் சுட்டி", en: "Nethi chutti" },
   { key: "kolam", slot: "ground", kind: "courtyard", price: 8, emoji: "✳️", ta: "கோலம்", en: "Kolam" },
   { key: "lamp", slot: "left", kind: "courtyard", price: 15, emoji: "🪔", ta: "பித்தளைக் குத்துவிளக்கு", en: "Brass lamp" },
   { key: "tulsi", slot: "right", kind: "courtyard", price: 15, emoji: "🪴", ta: "துளசி மாடம்", en: "Tulsi pot" },

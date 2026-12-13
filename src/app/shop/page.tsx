@@ -27,18 +27,18 @@ export default function Shop() {
         {isNew ? (
           <span className="mb-1 self-start rounded-full bg-kumkum px-2 py-0.5 text-[0.7rem] font-bold text-bg">{t.newFriday}</span>
         ) : null}
-        <span className="flex h-14 items-center justify-center text-4xl" aria-hidden="true">
-          {item.color ? <span className="h-10 w-10 rounded-full border-4 border-[#efc04f]" style={{ background: item.color }} /> : item.emoji}
-        </span>
+        {/* painted item art (public/shop/<key>.webp) */}
+        {/* eslint-disable-next-line @next/next/no-img-element -- small static painting */}
+        <img src={`/shop/${item.key}.webp`} alt="" width={96} height={96} loading="lazy" decoding="async" className={`mx-auto object-contain drop-shadow-sm ${item.key === "pottu" ? "my-7 h-10 w-10" : "h-24 w-24"}`} />
         <span className="mt-1 min-h-[2.6rem] text-center text-[0.92rem] font-semibold leading-snug text-ink">{lang === "ta" ? item.ta : item.en}</span>
         {owned ? (
           <button
             type="button"
             aria-pressed={on}
             onClick={() => setState(toggleWear(state, item.key))}
-            className={`mt-2 min-h-11 rounded-full text-sm font-semibold ${on ? "bg-leaf text-leaf-ink" : "border-2 border-leaf text-leaf"}`}
+            className={`mt-2 min-h-11 rounded-full px-2 py-1 text-sm font-semibold leading-tight ${on ? "bg-leaf text-leaf-ink" : "border-2 border-leaf text-leaf"}`}
           >
-            {on ? (isOutfit ? `${t.wearing} ✓` : `${t.placed} ✓`) : isOutfit ? t.wear : t.place}
+            {on ? (isOutfit ? `✓ ${t.wearing}` : `✓ ${t.placed}`) : isOutfit ? t.wear : t.place}
           </button>
         ) : (
           <button

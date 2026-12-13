@@ -18,6 +18,33 @@ type Props = {
   tapLabel?: string;
 };
 
+/**
+ * The owner's image-to-video clips of this same Kili, background keyed out (public/kili/anim).
+ * rect = where the clip's frame sits, in the rig's 200x220 units, measured so beak and feet line up.
+ * once = plays one time from the start (a fresh blob URL restarts the animation each time).
+ */
+const FILMS: Partial<Record<KiliAction, { rect: [number, number, number, number]; once?: boolean }>> = {
+  idle: { rect: [7, 21, 186, 186] },
+  sleep: { rect: [7, 21, 186, 186] },
+  hop: { rect: [-30, -35, 260, 250], once: true },
+  peck: { rect: [-30, -15, 260, 230], once: true },
+  fly: { rect: [-40, -300, 420, 507], once: true },
+};
+/** How long the one-time clips run, so the behaviour loop waits for them. */
+const HOP_MS = 4600;
+const PECK_MS = 5200;
+const blobs = new Map<string, Promise<Blob | null>>();
+function filmBlob(name: string): Promise<Blob | null> {
+  let p = blobs.get(name);
+  if (!p) {
+    p = fetch(`/kili/anim/${name}.webp`)
+      .then((r) => (r.ok ? r.blob() : null))
+      .catch(() => null);
+    blobs.set(name, p);
+  }
+  return p;
+}
+
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 const isNight = () => {
   const h = new Date().getHours();
@@ -36,6 +63,36 @@ export function LiveKili({ size, title, wear, festival, cheer = 0, flying = fals
   const [facing, setFacing] = useState<1 | -1>(1);
   const [hearts, setHearts] = useState<number[]>([]);
   const [seed, setSeed] = useState<number | null>(null);
+  const [filmReady, setFilmReady] = useState<string | null>(null);
+  const [canFilm, setCanFilm] = useState(false);
+  const [onceUrl, setOnceUrl] = useState<{ action: KiliAction; url: string } | null>(null);
+  const plain = !festival && !(wear && Object.values(wear).some(Boolean));
+  const filmOn = useRef(false);
+  useEffect(() => {
+    filmOn.current = plain && canFilm;
+  }, [plain, canFilm]);
+  useEffect(() => {
+    const id = setTimeout(() => setCanFilm(!reducedMotion()), 0);
+    // fetch the one-time clips early so the first tap is ready
+    ["hop", "peck", "fly"].forEach((n) => void filmBlob(n));
+    return () => clearTimeout(id);
+  }, []);
+  // A one-time clip gets a fresh blob URL each time, so it starts from its first frame.
+  useEffect(() => {
+    const f = FILMS[action];
+    if (!f?.once || !filmOn.current) return;
+    let url = "";
+    let live = true;
+    void filmBlob(action).then((b) => {
+      if (!b || !live) return;
+      url = URL.createObjectURL(b);
+      setOnceUrl({ action, url });
+    });
+    return () => {
+      live = false;
+      if (url) setTimeout(() => URL.revokeObjectURL(url), 500);
+    };
+  }, [action]);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const busy = useRef(false); // a hop or tap reaction is playing
   const xRef = useRef(50);
@@ -86,7 +143,7 @@ export function LiveKili({ size, title, wear, festival, cheer = 0, flying = fals
           setSeed(null);
           setAction("idle");
           later(next, rand(1500, 3000));
-        }, 2600);
+        }, filmOn.current ? PECK_MS : 2600);
       } else if (roll < 0.85) {
         setAction("look");
         later(() => {
@@ -117,7 +174,7 @@ export function LiveKili({ size, title, wear, festival, cheer = 0, flying = fals
     setTimeout(() => {
       busy.current = false;
       setAction("idle");
-    }, 1500);
+    }, filmOn.current ? HOP_MS : 1500);
   };
 
   // Something good happened outside (a goal ticked, a check-in saved).
@@ -150,6 +207,11 @@ export function LiveKili({ size, title, wear, festival, cheer = 0, flying = fals
   };
 
   const h = Math.round((size * 220) / 200);
+  // With no outfit or festival look, Kili is the painted video; the rig covers walking, looking and outfits.
+  const film = FILMS[action];
+  const filmSrc = !film || !plain || !canFilm ? null : film.once ? (onceUrl?.action === action ? onceUrl.url : null) : `/kili/anim/${action}.webp`;
+  const filmed = !!filmSrc && filmReady === filmSrc;
+  const u = size / 200;
   return (
     <div className="relative w-full" style={{ height: h + 6 }}>
       <div
@@ -175,8 +237,28 @@ export function LiveKili({ size, title, wear, festival, cheer = 0, flying = fals
           aria-label={tapLabel ?? title}
           className="block rounded-full focus-visible:outline-offset-4"
         >
-          <span className="flip block" style={{ transform: `scaleX(${facing})` }}>
-            <Kili size={size} action={action} title={title} wear={wear} festival={festival} />
+          <span className="flip relative block" style={{ transform: `scaleX(${facing})` }}>
+            <span className={`block ${filmed ? "invisible" : ""}`}>
+              <Kili size={size} action={action} title={title} wear={wear} festival={festival} />
+            </span>
+            {filmSrc && film ? (
+              // eslint-disable-next-line @next/next/no-img-element -- animated webp clip
+              <img
+                key={filmSrc}
+                src={filmSrc}
+                alt=""
+                aria-hidden="true"
+                onLoad={() => setFilmReady(filmSrc)}
+                className="pointer-events-none absolute max-w-none"
+                style={{
+                  left: film.rect[0] * u,
+                  top: film.rect[1] * u,
+                  width: film.rect[2] * u,
+                  height: film.rect[3] * u,
+                  opacity: filmed ? 1 : 0,
+                }}
+              />
+            ) : null}
           </span>
         </button>
       </div>

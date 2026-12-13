@@ -190,7 +190,7 @@ export default function Today() {
       setFlying(true);
       buzz(60);
       say(t.lineLeft(lang === "ta" ? p.ta : p.en), 4000);
-      setTimeout(() => setFlying(false), 1300);
+      setTimeout(() => setFlying(false), 4800);
       return true;
     }
     return false;
