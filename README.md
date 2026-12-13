@@ -305,3 +305,7 @@ All 8 phases are done. Next, when you are ready: a Supabase project for real fri
 - `public/village/{day,dusk,night}.webp`: the courtyard paintings behind Today (dawn = day with a warm wash). Kili stands on the painted kolam via container-query maths in `today/page.tsx`. Butterfly, falling leaves, birds and night fireflies are drawn on top.
 - `public/kili/mood/1-5.webp`: Kili's faces for the mood picker and the week view.
 - Share cards inline the part images before drawing, so the painted Kili shows on cards too.
+
+## Recorded sounds (Phase 12)
+
+Five 8-second clips in `public/sound/` (taken from the owner's AI videos, loudness-matched, ~100 KB each) are played with `playClip` in `src/lib/sounds.ts`; `clip()` in `src/lib/sfx.ts` respects the Settings sound toggle. Kili's voice (`kural`) plays on tap, wings (`siragu`) when Kili leaves on a journey, the egg (`muttai`) when it breaks, a soft courtyard bed (`mutram`) on Today in the daytime after the first tap, and the veena theme (`veenai`) through onboarding. Veena (free) and Village morning (premium) are also in the sleep sounds. The service worker caches `/sound/` for offline use.

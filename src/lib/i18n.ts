@@ -221,8 +221,8 @@ export const strings = {
 
     sleepTitle: "தூக்க ஒலிகள்",
     sleepBody: "போனிலேயே உருவாகும் ஒலிகள். இணையம் தேவையில்லை.",
-    sounds: { rain: "மழை", sea: "கடல் அலை", bell: "கோயில் மணி", night: "இரவு வயல்" },
-    soundEmoji: { rain: "🌧️", sea: "🌊", bell: "🔔", night: "🦗" },
+    sounds: { rain: "மழை", sea: "கடல் அலை", bell: "கோயில் மணி", night: "இரவு வயல்", veena: "வீணை", village: "கிராமக் காலை" },
+    soundEmoji: { rain: "🌧️", sea: "🌊", bell: "🔔", night: "🦗", veena: "🪕", village: "🌅" },
     timerLabel: "நிறுத்த நேரம்",
     stopsIn: (t: string) => `${t} இல் மெதுவாக நிற்கும்`,
     volume: "ஒலி அளவு",
@@ -388,7 +388,7 @@ export const strings = {
     premiumTitle: "கிளி நண்பர் ₹99",
     premiumBody: "ஒரே ஒரு முறை ₹99. சந்தா இல்லை, விளம்பரம் இல்லை. கஷ்டமான நாளுக்கு உதவுவது எல்லாம் எப்போதும் இலவசம்.",
     premiumPerks: {
-      sounds: "🌊 கடல், கோயில் மணி, இரவு வயல் ஒலிகள்",
+      sounds: "🌊 கடல், கிராமக் காலை, கோயில் மணி, இரவு வயல் ஒலிகள்",
       breaths: "🌬️ தூக்க மூச்சு 4-7-8, சம மூச்சு 4-4-4",
       exam: "📚 50 + 10 நிமிட படிப்பு நேரம்",
       month: "🗓️ மாத அட்டை (Status-க்கு)",
@@ -658,8 +658,8 @@ export const strings = {
 
     sleepTitle: "Sleep sounds",
     sleepBody: "Made on your phone. No internet needed.",
-    sounds: { rain: "Rain", sea: "Sea waves", bell: "Temple bell", night: "Night field" },
-    soundEmoji: { rain: "🌧️", sea: "🌊", bell: "🔔", night: "🦗" },
+    sounds: { rain: "Rain", sea: "Sea waves", bell: "Temple bell", night: "Night field", veena: "Veena", village: "Village morning" },
+    soundEmoji: { rain: "🌧️", sea: "🌊", bell: "🔔", night: "🦗", veena: "🪕", village: "🌅" },
     timerLabel: "Stop after",
     stopsIn: (t: string) => `Fades out in ${t}`,
     volume: "Volume",
@@ -825,7 +825,7 @@ export const strings = {
     premiumTitle: "Kili Friend ₹99",
     premiumBody: "One time ₹99. No subscription, no ads. Everything that helps on a hard day is always free.",
     premiumPerks: {
-      sounds: "🌊 Sea, temple bell and night field sounds",
+      sounds: "🌊 Sea, village morning, temple bell and night field sounds",
       breaths: "🌬️ Sleep breath 4-7-8, even breath 4-4-4",
       exam: "📚 50 + 10 minute study blocks",
       month: "🗓️ Monthly card (for Status)",

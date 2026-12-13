@@ -8,7 +8,8 @@ import { useT } from "@/lib/useT";
 import { orderedTemplates, ROLE_SUGGESTIONS, MAX_GOALS } from "@/lib/goals";
 import { Kili } from "@/components/Kili";
 import { Egg } from "@/components/Egg";
-import { play } from "@/lib/sfx";
+import { clip, play } from "@/lib/sfx";
+import type { Player } from "@/lib/sounds";
 import { KolamBackdrop } from "@/components/Kolam";
 import { Check, Chip, GhostButton, PrimaryButton, TextField } from "@/components/ui";
 
@@ -39,8 +40,15 @@ export default function Onboarding() {
   }, [step]);
 
   const idx = STEPS.indexOf(step);
+  // The veena theme plays softly through onboarding; it starts on the first tap
+  // (phones block sound before a touch) and fades out when onboarding ends.
+  const theme = useRef<Player | null>(null);
+  useEffect(() => () => theme.current?.stop(1.2), []);
   const go = (s: Step) => {
     buzz();
+    if (!theme.current) theme.current = clip("veenai", { volume: 0.3, loop: true, fadeIn: 2 });
+    // quieter while the egg hatches, so the egg's own sound comes through
+    theme.current.setVolume(s === "hatch" ? 0.1 : 0.3);
     setStep(s);
   };
   const progressSteps = STEPS.length - 2; // role..remind
@@ -236,6 +244,7 @@ function HatchStep({ t, state, headingRef, onNext }: { t: T; state: S; headingRe
     setTimeout(() => {
       setPhase("split");
       play("shatter");
+      clip("muttai", { volume: 0.75, maxSec: 4, fadeOut: 1.2 });
       buzz(60);
     }, 450);
     setTimeout(() => {
