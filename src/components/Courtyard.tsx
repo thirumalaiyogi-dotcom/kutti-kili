@@ -9,7 +9,7 @@ import { Agal } from "./Kili";
 export function CourtyardItems({ wearing }: { wearing: Partial<Record<Slot, string>> }) {
   return (
     <>
-      {wearing.back === "swing" ? <Painted n="swing" className="left-1/2 top-[-10px] h-[180px] w-[200px] -translate-x-1/2" /> : null}
+      {wearing.back === "swing" ? <Painted n="swing" className="bottom-[46px] left-[-1%] h-[128px] w-[136px] opacity-95" /> : null}
       {wearing.ground ? <Painted n={wearing.ground} className="bottom-[-14px] left-1/2 h-[64px] w-[240px] -translate-x-1/2 opacity-95" /> : null}
       {wearing.left === "lamp" ? <Painted n="lamp" className="bottom-0 left-[4%] h-[118px] w-[70px]" /> : null}
       {wearing.right === "tulsi" ? <Painted n="tulsi" className="bottom-0 right-[3%] h-[116px] w-[80px]" /> : null}

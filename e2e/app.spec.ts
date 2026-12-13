@@ -181,7 +181,7 @@ test("the shop shows painted items, and Kili wears them in the courtyard", async
     await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth)).toBeGreaterThan(0);
   }
   await page.goto("/today");
-  await expect(page.locator('svg[data-kili] image[href="/shop/jasmine.webp"]').first()).toBeAttached();
-  await expect(page.locator('svg[data-kili] image[href="/shop/pavadai-red.webp"]').first()).toBeAttached();
+  await expect(page.locator('svg[data-kili] image[href="/kili/garland-jasmine.webp"]').first()).toBeAttached();
+  await expect(page.locator('svg[data-kili] image[href="/kili/body-pavadai-red.webp"]').first()).toBeAttached();
   await expect(page.locator('img[src="/shop/lamp.webp"]')).toBeVisible();
 });
