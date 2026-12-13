@@ -168,3 +168,20 @@ test("the recorded sounds load: Kili's voice on tap, the veena theme and egg in 
   await expect.poll(() => heard.get("kural")).toBe(200);
   expect(errors).toEqual([]);
 });
+
+test("the shop shows painted items, and Kili wears them in the courtyard", async ({ page }) => {
+  await page.addInitScript((s) => {
+    localStorage.setItem("kutti-kili:v1", JSON.stringify(s));
+  }, { ...seed, lang: "en", wallet: 100, owned: ["jasmine", "pavadai-red", "lamp"], wearing: { neck: "jasmine", body: "pavadai-red", left: "lamp" } });
+  await page.goto("/shop");
+  const imgs = page.locator('main img[src^="/shop/"]');
+  expect(await imgs.count()).toBeGreaterThanOrEqual(12);
+  for (const img of await imgs.all()) {
+    await img.scrollIntoViewIfNeeded();
+    await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth)).toBeGreaterThan(0);
+  }
+  await page.goto("/today");
+  await expect(page.locator('svg[data-kili] image[href="/shop/jasmine.webp"]').first()).toBeAttached();
+  await expect(page.locator('svg[data-kili] image[href="/shop/pavadai-red.webp"]').first()).toBeAttached();
+  await expect(page.locator('img[src="/shop/lamp.webp"]')).toBeVisible();
+});

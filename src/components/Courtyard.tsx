@@ -9,52 +9,20 @@ import { Agal } from "./Kili";
 export function CourtyardItems({ wearing }: { wearing: Partial<Record<Slot, string>> }) {
   return (
     <>
-      {wearing.back === "swing" ? (
-        <svg className="pointer-events-none absolute left-1/2 top-[-34px] h-[210px] w-[190px] -translate-x-1/2" viewBox="0 0 190 210" aria-hidden="true">
-          <path d="M10 6 H180" stroke="#8a5a33" strokeWidth="8" strokeLinecap="round" />
-          <path d="M40 6 V182 M150 6 V182" stroke="#b98a55" strokeWidth="3" />
-          <rect x="30" y="182" width="130" height="10" rx="4" fill="#8a5a33" />
-        </svg>
-      ) : null}
-      {wearing.ground ? (
-        <svg className="pointer-events-none absolute bottom-[-6px] left-1/2 h-[46px] w-[230px] -translate-x-1/2" viewBox="0 0 230 46" aria-hidden="true">
-          <ellipse cx="115" cy="23" rx="110" ry="20" fill="none" stroke={wearing.ground === "kolam-color" ? "#d9473b" : "#fffdf5"} strokeWidth="3" />
-          <ellipse cx="115" cy="23" rx="80" ry="13" fill="none" stroke={wearing.ground === "kolam-color" ? "#2f8fb8" : "#fffdf5"} strokeWidth="3" strokeDasharray="1 8" strokeLinecap="round" />
-          {[-90, -60, -30, 0, 30, 60, 90].map((dx) => (
-            <path key={dx} d={`M${115 + dx} 8 q6 15 0 30`} stroke={wearing.ground === "kolam-color" ? "#e9a81f" : "#fffdf5"} strokeWidth="2.5" fill="none" />
-          ))}
-        </svg>
-      ) : null}
-      {wearing.left === "lamp" ? (
-        <svg className="pointer-events-none absolute bottom-0 left-[6%] h-[110px] w-[44px]" viewBox="0 0 44 110" aria-hidden="true">
-          <path d="M22 30 V96" stroke="#c99a2e" strokeWidth="6" />
-          <ellipse cx="22" cy="100" rx="18" ry="7" fill="#c99a2e" />
-          <path d="M6 30 Q22 44 38 30 Z" fill="#d9ab3b" />
-          <circle cx="22" cy="60" r="5" fill="#d9ab3b" />
-          <path d="M22 26 C18 20 20 12 22 6 C24 12 26 20 22 26 Z" fill="#ffb020" />
-          <path d="M22 14 l0 -10" stroke="#c99a2e" strokeWidth="3" />
-        </svg>
-      ) : null}
-      {wearing.right === "tulsi" ? (
-        <svg className="pointer-events-none absolute bottom-0 right-[5%] h-[100px] w-[64px]" viewBox="0 0 64 100" aria-hidden="true">
-          {[[-20, 0], [0, -6], [20, 0], [-10, 8], [10, 8]].map(([dx, dy], i) => (
-            <ellipse key={i} cx={32 + dx * 0.8} cy={26 + dy} rx="9" ry="6" fill="#3e9e5a" transform={`rotate(${dx} ${32 + dx * 0.8} ${26 + dy})`} />
-          ))}
-          <path d="M32 40 V30" stroke="#2e7d47" strokeWidth="3" />
-          <path d="M10 40 H54 L50 96 H14 Z" fill="#e8d3a8" />
-          <path d="M10 40 H54 V48 H10 Z" fill="#c4122f" opacity=".75" />
-          <path d="M24 62 h16 M32 56 v14" stroke="#c4122f" strokeWidth="2.5" opacity=".6" />
-        </svg>
-      ) : null}
-      {wearing.side === "coffee" ? (
-        <svg className="pointer-events-none absolute bottom-1 left-[calc(50%+58px)] h-[40px] w-[40px]" viewBox="0 0 40 40" aria-hidden="true">
-          <path d="M4 30 H36 L32 38 H8 Z" fill="#b8b8b8" />
-          <path d="M12 8 H28 L26 32 H14 Z" fill="#d6d6d6" />
-          <path d="M12 8 H28" stroke="#a0a0a0" strokeWidth="2" />
-          <path d="M17 6 q-3 -4 0 -6 M23 6 q-3 -4 0 -6" stroke="#bbb" strokeWidth="1.5" fill="none" />
-        </svg>
-      ) : null}
+      {wearing.back === "swing" ? <Painted n="swing" className="left-1/2 top-[-10px] h-[180px] w-[200px] -translate-x-1/2" /> : null}
+      {wearing.ground ? <Painted n={wearing.ground} className="bottom-[-14px] left-1/2 h-[64px] w-[240px] -translate-x-1/2 opacity-95" /> : null}
+      {wearing.left === "lamp" ? <Painted n="lamp" className="bottom-0 left-[4%] h-[118px] w-[70px]" /> : null}
+      {wearing.right === "tulsi" ? <Painted n="tulsi" className="bottom-0 right-[3%] h-[116px] w-[80px]" /> : null}
+      {wearing.side === "coffee" ? <Painted n="coffee" className="bottom-0 left-[calc(50%+62px)] h-[48px] w-[48px]" /> : null}
     </>
+  );
+}
+
+/** A painted shop item (public/shop/<key>.webp) standing in the courtyard. */
+function Painted({ n, className }: { n: string; className: string }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- small static painting
+    <img src={`/shop/${n}.webp`} alt="" aria-hidden="true" className={`pointer-events-none absolute object-contain object-bottom ${className}`} />
   );
 }
 

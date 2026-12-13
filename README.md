@@ -309,3 +309,7 @@ All 8 phases are done. Next, when you are ready: a Supabase project for real fri
 ## Recorded sounds (Phase 12)
 
 Five 8-second clips in `public/sound/` (taken from the owner's AI videos, loudness-matched, ~100 KB each) are played with `playClip` in `src/lib/sounds.ts`; `clip()` in `src/lib/sfx.ts` respects the Settings sound toggle. Kili's voice (`kural`) plays on tap, wings (`siragu`) when Kili leaves on a journey, the egg (`muttai`) when it breaks, a soft courtyard bed (`mutram`) on Today in the daytime after the first tap, and the veena theme (`veenai`) through onboarding. Veena (free) and Village morning (premium) are also in the sleep sounds. The service worker caches `/sound/` for offline use.
+
+## Painted shop items (Phase 13)
+
+`public/shop/<key>.webp` are cut from the owner's two AI sprite sheets (originals in project files `art/shop-outfits.png`, `art/shop-courtyard.png`). The shop shows them instead of emoji; `Kili.tsx` places worn items with `<Wearable>` in the rig's 200x220 units; `Courtyard.tsx` stands placed items in the courtyard. New item: Nethi chutti (head slot, 20 grains).

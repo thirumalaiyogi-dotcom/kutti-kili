@@ -2,7 +2,6 @@
  * Kutti Kili: our own painted parakeet, cut into parts (head, body, wings, tail, legs)
  * so each part can move. The paintings live in /public/kili.
  */
-import { itemByKey } from "@/lib/shop";
 
 export type Wear = Partial<Record<"neck" | "body" | "eyes" | "head", string>>;
 export type FestivalLook = "star" | "sugarcane" | "lamp" | "crescent" | "jasmine" | "flower";
@@ -70,7 +69,7 @@ export function Kili({ size = 180, className = "", mode = "idle", action, title,
 
         <g className="k-body">
           <Part n="body" x={50} y={100} w={102} h={94} />
-          <g transform="translate(2 16)">{wear.body ? <BodyWear itemKey={wear.body} /> : null}</g>
+          {wear.body ? <BodyWear itemKey={wear.body} /> : null}
         </g>
 
         {/* near wing: folded at rest, spread open in flight */}
@@ -90,12 +89,11 @@ export function Kili({ size = 180, className = "", mode = "idle", action, title,
           <g className="k-eye-shut">
             <Part n="head-shut" x={60} y={22} w={104} h={100} />
           </g>
-          {neck ? <g transform="translate(4 2)"><Garland itemKey={neck} /></g> : null}
-          <g transform="translate(14 -24)">
-            {wear.eyes === "glasses" ? <Glasses /> : null}
-            {wear.head === "pottu" ? <circle cx="128" cy="78" r="3.4" fill="var(--kumkum)" /> : null}
-            {festival === "flower" ? <Flower /> : null}
-          </g>
+          {neck ? <Garland itemKey={neck} /> : null}
+          {wear.eyes === "glasses" ? <Glasses /> : null}
+          {wear.head === "pottu" ? <Wearable n="pottu" x={137} y={48} w={9} h={9} /> : null}
+          {wear.head === "chutti" ? <Wearable n="chutti" x={118} y={30} w={20} h={26} /> : null}
+          <g transform="translate(14 -24)">{festival === "flower" ? <Flower /> : null}</g>
         </g>
       </g>
 
@@ -114,53 +112,22 @@ export function Kili({ size = 180, className = "", mode = "idle", action, title,
   );
 }
 
+/** A painted shop item (public/shop/<key>.webp), placed on Kili in the rig's 200x220 units. */
+function Wearable({ n, x, y, w, h, rotate }: { n: string; x: number; y: number; w: number; h: number; rotate?: string }) {
+  return <image href={`/shop/${n}.webp`} x={x} y={y} width={w} height={h} transform={rotate} preserveAspectRatio="xMidYMid meet" />;
+}
+
 function BodyWear({ itemKey }: { itemKey: string }) {
-  if (itemKey === "angavastram") {
-    return (
-      <g>
-        <path d="M60 104 C90 112 122 140 148 150 L142 164 C112 152 84 128 56 118 Z" fill="#fffaf0" />
-        <path d="M60 104 C90 112 122 140 148 150 M56 118 C84 128 112 152 142 164" stroke="#d9a53a" strokeWidth="3.5" fill="none" />
-      </g>
-    );
-  }
-  const color = itemByKey(itemKey)?.color ?? "#a3203a";
-  return (
-    <g>
-      <path d="M50 150 C72 160 128 160 154 148 L160 178 C132 192 70 192 44 178 Z" fill={color} />
-      <path d="M46 176 C72 189 130 189 158 176" stroke="#efc04f" strokeWidth="6" fill="none" />
-      <path d="M48 168 C74 180 128 180 156 166" stroke="#efc04f" strokeWidth="1.5" strokeDasharray="2 5" fill="none" />
-    </g>
-  );
+  if (itemKey === "angavastram") return <Wearable n="angavastram" x={54} y={110} w={84} h={86} rotate="rotate(-6 96 152)" />;
+  return <Wearable n={itemKey} x={52} y={136} w={100} h={84} />;
 }
 
 function Garland({ itemKey }: { itemKey: string }) {
-  const color = itemKey === "rose" ? "#d6334f" : "#fffdf5";
-  const pts = Array.from({ length: 11 }, (_, i) => {
-    const t = i / 10;
-    // quadratic curve M70 112 Q104 146 138 124
-    const x = (1 - t) ** 2 * 70 + 2 * (1 - t) * t * 104 + t ** 2 * 138;
-    const y = (1 - t) ** 2 * 112 + 2 * (1 - t) * t * 146 + t ** 2 * 124;
-    return [x, y];
-  });
-  return (
-    <g>
-      <path d="M70 112 Q104 146 138 124" stroke="#2e7d47" strokeWidth="2" fill="none" />
-      {pts.map(([x, y], i) => (
-        <circle key={i} cx={x} cy={y} r="4.6" fill={color} stroke={itemKey === "rose" ? "#9e1f36" : "#e6dcc0"} strokeWidth="1" />
-      ))}
-      <circle cx="104" cy="138" r="5" fill="#efb02b" />
-    </g>
-  );
+  return <Wearable n={itemKey === "rose" ? "rose" : "jasmine"} x={88} y={96} w={50} h={58} />;
 }
 
 function Glasses() {
-  return (
-    <g>
-      <path d="M96 88 L106 89" stroke="#1b2420" strokeWidth="3" strokeLinecap="round" />
-      <rect x="105" y="82" width="27" height="19" rx="7" fill="#1b2420" />
-      <path d="M110 86 l8 0" stroke="#fff" strokeWidth="2" strokeLinecap="round" opacity=".7" />
-    </g>
-  );
+  return <Wearable n="glasses" x={110} y={61} w={46} h={19} rotate="rotate(4 133 71)" />;
 }
 
 function Flower() {
